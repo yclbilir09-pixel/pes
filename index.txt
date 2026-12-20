@@ -7,8 +7,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>PES v2 – Physics Education Simulation</title>
-<meta name="claude:search" content="Telefon için fizik eğitim oyunu: açılış ekranı, beş oyunluk seviye haritası, serbest düşme ve eğik düzlemde kayan cisim deneyleri. Sürüm 2: eğik düzlem oyunu telefon masada düzken yatay düzlemle başlar; telefonun kısa kenarı kaldırıldıkça düzlem eğilir, sürtünmesiz yüzeyde cisim a = g·sinθ ile kayar, sürtünmeli yüzeyde kayma açısından μ = tanθ bulunur. Öğrenci topu ekranda bir yüksekliğe sürükleyip bırakır; düşme süresi, çarpma hızı, stroboskop izi ve h–t grafikleri görünür. Ekran yüksekliği metre olarak ölçeklenir, beş zorluk seviyesi vardır.">
+<title>PES v4 – Physics Education Simulation</title>
+<meta name="claude:search" content="Telefon için fizik eğitim oyunu: açılış ekranı, beş oyunluk seviye haritası, serbest düşme ve eğik düzlemde kayan cisim deneyleri. Sürüm 2: eğik düzlem oyunu telefon masada düzken yatay düzlemle başlar; telefonun kısa kenarı kaldırıldıkça düzlem eğilir, sürtünmesiz yüzeyde cisim a = g·sinθ ile kayar, sürtünmeli yüzeyde kayma açısından μ = tanθ bulunur. Öğrenci topu ekranda bir yüksekliğe sürükleyip bırakır; düşme süresi, çarpma hızı, stroboskop izi ve h–t grafikleri görünür. Ekran yüksekliği metre olarak ölçeklenir, beş zorluk seviyesi vardır. Sürüm 3: ses dalgaları oyunu eklendi; telefon sağa-sola sallanınca ivmeölçerden salınım frekansı ve genliği ölçülür, hoparlörden frekansı ve şiddeti buna göre değişen ses çalar, osiloskopta dalga görünür. Sürüm 4: ışığın dalga karakteri oyunu eklendi; telefon sallanınca salınım frekansı ekrandaki ışık panelinin rengini (kırmızıdan mora), genliği parlaklığını belirler; tayf şeridi, dalga boyu ve ışık frekansı gösterilir.">
 <style>
 :root{
   --blue:#3f6fb5; --blue-d:#2c5290; --ink:#1d2433; --muted:#6b7385; --bg:#f6f7fb; --card:#fff;
@@ -120,6 +120,9 @@ th:first-child,td:first-child{text-align:left}
 .res .btns{display:flex;gap:8px;margin-top:12px}
 .res .btns .btn{flex:1}
 .set label{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.full4{position:absolute;inset:0;z-index:15;display:none;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding:0 0 calc(24px + env(safe-area-inset-bottom));background:#000;transition:background .08s linear}
+.full4.show{display:flex}
+#full4t{color:#fff;font-weight:700;font-size:15px;background:rgba(0,0,0,.45);padding:6px 12px;border-radius:20px}
 </style>
 </head>
 <body>
@@ -127,7 +130,7 @@ th:first-child,td:first-child{text-align:left}
 
 <!-- ================= 1) AÇILIŞ EKRANI ================= -->
 <section id="splash" class="screen active">
-  <div class="titlebar">Physics Education Simulation <span style="color:#3f6fb5">v2</span></div>
+  <div class="titlebar">Physics Education Simulation <span style="color:#3f6fb5">v4</span></div>
   <div class="stage" id="splashStage">
     <div class="q">Kedi nasıl dört ayak üstüne düşer?</div>
     <div class="k">Fizik yasaları doğayı anlamak için bir kılavuzdur.</div>
@@ -271,6 +274,119 @@ th:first-child,td:first-child{text-align:left}
   </div></div>
 </section>
 
+<!-- ================= 5) OYUN 3: SES DALGALARI ================= -->
+<section id="game3" class="screen">
+  <div class="top">
+    <button class="back" id="g3Back" aria-label="Geri">‹</button>
+    <div class="gtitle">Oyun 3 · Ses dalgaları</div>
+    <div class="chips" id="chips3"></div>
+  </div>
+  <div id="task3" class="task"></div>
+  <div id="stageWrap3" class="stagew">
+    <canvas id="cv3" class="cvs"></canvas>
+    <div id="orient3" class="orient">📱 sensör bekleniyor</div>
+    <div class="hud">
+      <div class="hbox"><div class="k">salınım frekansı f</div><div class="v" id="fv3">–</div></div>
+      <div class="hbox"><div class="k">salınım genliği A</div><div class="v" id="Av3">–</div></div>
+      <div class="hbox t"><div class="k">🔊 ses frekansı</div><div class="v" id="sfv3">–</div></div>
+      <div class="hbox t"><div class="k">🔊 ses şiddeti</div><div class="v" id="sdv3">–</div></div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <div id="man3row" style="display:none">
+      <div class="r1"><span style="width:20px"><b>f</b></span><input type="range" id="fsl3" min="0" max="6" step="0.1" value="2" style="flex:1"><span id="fsl3v" style="width:62px;text-align:right">2,0 Hz</span></div>
+      <div class="r1"><span style="width:20px"><b>A</b></span><input type="range" id="Asl3" min="0" max="10" step="0.1" value="3" style="flex:1"><span id="Asl3v" style="width:62px;text-align:right">3,0 cm</span></div>
+    </div>
+    <div class="r1">
+      <label style="flex:1"><input type="checkbox" id="man3"> Elle (kaydırıcı)</label>
+      <span id="scale3" style="color:#6b7385;font-size:12px"></span>
+    </div>
+    <div class="r2">
+      <button class="btn ghost" id="graphBtn3">📊 Grafik</button>
+      <button class="btn drop" id="sndBtn3">🔇 SESİ KAPAT</button>
+      <button class="btn ghost" id="setBtn3">⚙</button>
+    </div>
+  </div>
+
+  <div class="sheet" id="graphSheet3"><div class="in">
+    <h3>Ölçümlerim</h3>
+    <div class="seg" id="gmode3"><button data-m="ff" class="on">ses frekansı – f</button><button data-m="dA">şiddet – A</button></div>
+    <canvas id="gcv3" class="gcv"></canvas>
+    <table><thead><tr><th>#</th><th>f (Hz)</th><th>A (cm)</th><th>ses (Hz)</th><th>şiddet (dB)</th><th>Sv.</th></tr></thead><tbody id="tbody3"></tbody></table>
+    <div class="res"><div class="btns"><button class="btn ghost" id="clrBtn3">Kayıtları sil</button><button class="btn" data-close>Kapat</button></div></div>
+  </div></div>
+  <div class="sheet" id="resSheet3"><div class="in res" id="resIn3"></div></div>
+  <div class="sheet" id="setSheet3"><div class="in set">
+    <h3>Ayarlar</h3>
+    <label>Frekans ölçeği
+      <select id="k3"><option value="50">1 Hz → 50 Hz (görseldeki)</option><option value="100">1 Hz → 100 Hz</option><option value="200">1 Hz → 200 Hz</option></select></label>
+    <label>Sese üst armonik ekle (telefon hoparlörü) <input type="checkbox" id="harm3" checked></label>
+    <label>Hedefte kalma süresi
+      <select id="hold3"><option value="2">2 s</option><option value="1.5">1,5 s</option><option value="3">3 s</option></select></label>
+    <p style="font-size:13px;color:#6b7385;line-height:1.4"><b>Nasıl ölçülüyor?</b> Telefonun ivmeölçeri sallama sırasında ivmeyi okur. İvme sinyalinin sıfırdan iki geçişi arasındaki süre yarım periyottur: f = 1 / (2·Δt). Basit harmonik harekette en büyük ivme a = (2πf)²·A olduğundan genlik A = a / (2πf)² ile bulunur.</p>
+    <p style="font-size:13px;color:#6b7385;line-height:1.4"><b>Oyun ölçeği:</b> Gerçek ses kaynakları (gitar teli, hoparlör zarı) saniyede yüzlerce kez titreşir ve ses frekansı kaynağın kendi titreşim frekansına eşittir. Elin bu kadar hızlı titreşemez; bu yüzden oyun salınım frekansını seçilen sayıyla çarparak sese dönüştürür. Şiddet için 1 cm = 10 dB seçilmiştir. Gerçekte ses şiddeti genliğin karesiyle orantılıdır ve desibel ölçeği logaritmiktir (genlik 2 katına çıkınca yaklaşık 6 dB artar).</p>
+    <p style="font-size:13px;color:#6b7385;line-height:1.4"><b>Armonik:</b> Küçük telefon hoparlörleri 100–200 Hz’i zayıf çalar. Bu kutu açıkken sese üst armonikler eklenir; kulağın duyduğu perde yine aynı f’dir.</p>
+    <div class="res"><div class="btns"><button class="btn" data-close>Tamam</button></div></div>
+  </div></div>
+</section>
+
+<!-- ================= 6) OYUN 4: IŞIĞIN DALGA KARAKTERİ ================= -->
+<section id="game4" class="screen">
+  <div class="top">
+    <button class="back" id="g4Back" aria-label="Geri">‹</button>
+    <div class="gtitle">Oyun 4 · Işığın dalga karakteri</div>
+    <div class="chips" id="chips4"></div>
+  </div>
+  <div id="task4" class="task"></div>
+  <div id="stageWrap4" class="stagew">
+    <canvas id="cv4" class="cvs"></canvas>
+    <div id="orient4" class="orient">📱 sensör bekleniyor</div>
+    <div class="hud">
+      <div class="hbox"><div class="k">salınım frekansı f</div><div class="v" id="fv4">–</div></div>
+      <div class="hbox"><div class="k">salınım genliği A</div><div class="v" id="Av4">–</div></div>
+      <div class="hbox t"><div class="k">💡 ışığın rengi</div><div class="v" id="rv4">–</div></div>
+      <div class="hbox t"><div class="k">💡 parlaklık</div><div class="v" id="pv4">–</div></div>
+    </div>
+  </div>
+  <div class="ctrl">
+    <div id="man4row" style="display:none">
+      <div class="r1"><span style="width:20px"><b>f</b></span><input type="range" id="fsl4" min="0" max="8" step="0.05" value="2" style="flex:1"><span id="fsl4v" style="width:62px;text-align:right">2,0 Hz</span></div>
+      <div class="r1"><span style="width:20px"><b>A</b></span><input type="range" id="Asl4" min="0" max="8" step="0.1" value="3" style="flex:1"><span id="Asl4v" style="width:62px;text-align:right">3,0 cm</span></div>
+    </div>
+    <div class="r1">
+      <label style="flex:1"><input type="checkbox" id="man4"> Elle (kaydırıcı)</label>
+      <span id="scale4" style="color:#6b7385;font-size:12px"></span>
+    </div>
+    <div class="r2">
+      <button class="btn ghost" id="graphBtn4">📊 Grafik</button>
+      <button class="btn drop" id="fullBtn4">💡 TAM EKRAN IŞIK</button>
+      <button class="btn ghost" id="setBtn4">⚙</button>
+    </div>
+  </div>
+  <div id="full4" class="full4"><div id="full4t"></div><button class="btn ghost mini" id="full4x">Kapat ✕</button></div>
+
+  <div class="sheet" id="graphSheet4"><div class="in">
+    <h3>Ölçümlerim</h3>
+    <div class="seg" id="gmode4"><button data-m="nf" class="on">ışık frekansı – f</button><button data-m="pA">parlaklık – A</button><button data-m="pA2">parlaklık – A²</button></div>
+    <canvas id="gcv4" class="gcv"></canvas>
+    <table><thead><tr><th>#</th><th>f (Hz)</th><th>A (cm)</th><th>renk</th><th>λ (nm)</th><th>parlaklık</th><th>Sv.</th></tr></thead><tbody id="tbody4"></tbody></table>
+    <div class="res"><div class="btns"><button class="btn ghost" id="clrBtn4">Kayıtları sil</button><button class="btn" data-close>Kapat</button></div></div>
+  </div></div>
+  <div class="sheet" id="resSheet4"><div class="in res" id="resIn4"></div></div>
+  <div class="sheet" id="setSheet4"><div class="in set">
+    <h3>Ayarlar</h3>
+    <label>Renk ölçeği
+      <select id="s4"><option value="1">Görseldeki: 2 Hz kırmızı, 4 Hz turuncu</option><option value="0.7">Kolay: mor ışık 4,5 Hz’de</option></select></label>
+    <label>Hedefte kalma süresi
+      <select id="hold4"><option value="2">2 s</option><option value="1.5">1,5 s</option><option value="3">3 s</option></select></label>
+    <p style="font-size:13px;color:#6b7385;line-height:1.4"><b>Nasıl ölçülüyor?</b> Oyun 3’teki gibi: ivmeölçer sallama sırasında ivmeyi okur. İvmenin sıfırdan geçişleri arasındaki süreden frekans f, basit harmonik hareketin a = (2πf)²·A bağıntısından genlik A bulunur.</p>
+    <p style="font-size:13px;color:#6b7385;line-height:1.4"><b>Renk – oyun ölçeği:</b> Görünür ışığın frekansı yaklaşık 4×10¹⁴ Hz (kırmızı) ile 7,5×10¹⁴ Hz (mor) arasındadır; yani ışık saniyede yüz trilyonlarca kez titreşir. Elin bu kadar hızlı salınamaz. Oyun, salınım frekansını görünür tayfa eşler: yavaş salınım kırmızı, hızlandıkça turuncu, sarı, yeşil, mavi ve mor. Ekranda yazan dalga boyu ve ışık frekansı, o rengin gerçek değerleridir. Tayfın dışında kalan yavaş salınım <b>kızılötesi</b>, çok hızlı salınım <b>morötesi</b> bölgeye düşer; bu ışıkları gözümüz göremez, panel kararır.</p>
+    <p style="font-size:13px;color:#6b7385;line-height:1.4"><b>Parlaklık:</b> Işığın şiddeti dalganın genliğinin karesiyle orantılıdır (I ∝ A²). Oyunda parlaklık = (A / 6 cm)² × %100 alınmıştır; 6 cm ve üstü en parlak durumdur. Renk yalnızca frekansa bağlıdır, parlaklık rengi değiştirmez.</p>
+    <p style="font-size:13px;color:#6b7385;line-height:1.4"><b>İpucu:</b> Ekranın parlaklığını telefon ayarlarından en yükseğe al, otomatik parlaklığı kapat. Tam ekran ışık düğmesi, bölgeyi bütün ekrana yayar.</p>
+    <div class="res"><div class="btns"><button class="btn" data-close>Tamam</button></div></div>
+  </div></div>
+</section>
+
 <div class="toast" id="toast"></div>
 </div>
 
@@ -279,6 +395,8 @@ th:first-child,td:first-child{text-align:left}
 /* =====================================================================
    PES – Physics Education Simulation
    Aşama 1: Açılış + seviye haritası   Aşama 2: Serbest düşme (5 seviye)
+   Sürüm 3: Oyun 3 – ses dalgaları (salınım frekansı → ses frekansı, genlik → şiddet)
+   Sürüm 4: Oyun 4 – ışığın dalga karakteri (salınım frekansı → renk, genlik → parlaklık)
    ===================================================================== */
 
 /* ---------- yardımcılar ---------- */
@@ -288,15 +406,15 @@ const parseNum = s => parseFloat(String(s).replace(',', '.'));
 function toast(msg, ms=2200){ const t=$('#toast'); t.textContent=msg; t.classList.add('show');
   clearTimeout(toast._h); toast._h=setTimeout(()=>t.classList.remove('show'), ms); }
 function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active', s.id===id));
-  if(id==='game1') G.onShow(); if(id==='game2') G2.onShow(); if(id==='map') drawMap(); }
+  if(id==='game1') G.onShow(); if(id==='game2') G2.onShow(); if(id==='game3') G3.onShow(); else G3.mute(); if(id==='game4') G4.onShow(); else if(G4.full){ G4.full=false; $('#full4').classList.remove('show'); } if(id==='map') drawMap(); }
 
 /* ---------- ilerleme kaydı (tarayıcıda) ---------- */
 const LEVEL_COLORS = ['#14b04b','#5b8fd9','#e8262a','#8e44ad','#e3a008'];
 const GAMES = [
   {id:1, name:'Serbest düşme', ready:true},
   {id:2, sid:'2b', name:'Eğik düzlemde hareket', ready:true},
-  {id:3, name:'Ses dalgalarını keşfediyorum'},
-  {id:4, name:'Işık bir dalga mıdır?'},
+  {id:3, name:'Ses dalgalarını keşfediyorum', ready:true},
+  {id:4, name:'Işığın dalga karakteri', ready:true},
   {id:5, name:'Çembersel hareket'},
 ];
 const Store = {
@@ -372,7 +490,7 @@ function drawMap(){
   svg.innerHTML = h;
   svg.querySelectorAll('.node').forEach(n=>n.addEventListener('click', ()=>{
     const id = +n.dataset.g;
-    if(id===1) show('game1'); else if(id===2) show('game2'); else toast(`Oyun ${id} bir sonraki aşamada eklenecek.`);
+    if(id===1) show('game1'); else if(id===2) show('game2'); else if(id===3) show('game3'); else if(id===4) show('game4'); else toast(`Oyun ${id} bir sonraki aşamada eklenecek.`);
   }));
 }
 
@@ -1117,8 +1235,950 @@ const G2 = {
   }
 };
 
+
+/* =====================================================================
+   OYUN 3 – SES DALGALARI
+   Öğrenci telefonu sağa-sola sallar. İvmeölçerden salınımın
+       frekansı f : ivme sinyalinin sıfırdan geçişleri; iki geçiş sonrası = 1 periyot  →  f = 1 / T
+       genliği  A : basit harmonik harekette a_tepe = (2πf)²·A  →  A = a_tepe / (2πf)²
+                    (a_tepe: ivmenin f frekanslı bileşeninin tepe değeri)
+   bulunur ve hoparlörden ses çalınır. Oyun ölçeği (öğretmenin görselindeki gibi):
+       ses frekansı  f_ses = k · f      (k = 50:  2 Hz → 100 Hz,  4 Hz → 200 Hz)
+       ses şiddeti   L     = 10 dB/cm · A   (3 cm → 30 dB,  5 cm → 50 dB)
+   Gerçek ses kaynağında ses frekansı kaynağın kendi titreşim frekansına eşittir;
+   el saniyede birkaç kez salınabildiği için oyun bu frekansı k ile çarpar.
+   ===================================================================== */
+const FC3 = 15;   // Hz: alçak geçiren süzgecin kesim frekansı
+class SalinimOlcer {
+  constructor(){ this.reset(); }
+  reset(){ this.s=[]; this.g=null; this.lastT=null; this.f=0; this.A=0; this.rms=0; this.axis=0; }
+  /* t: saniye, (x,y,z): m/s². yercekimiVar=true ise yavaş değişen kısım (yerçekimi) süzülür. */
+  ekle(t, x, y, z, yercekimiVar){
+    if(this.lastT!=null && t<=this.lastT) return;
+    const dt = this.lastT==null ? 0.016 : Math.min(0.2, t-this.lastT); this.lastT = t;
+    if(yercekimiVar){
+      if(!this.g) this.g=[x,y,z];
+      const al = 1-Math.exp(-dt/0.5);
+      this.g[0]+=al*(x-this.g[0]); this.g[1]+=al*(y-this.g[1]); this.g[2]+=al*(z-this.g[2]);
+      x-=this.g[0]; y-=this.g[1]; z-=this.g[2];
+    }
+    this.s.push({t,x,y,z});
+    while(this.s.length && t-this.s[0].t > 3) this.s.shift();
+  }
+  /* Son 3 saniyeden f (Hz) ve A (cm) hesaplar. Düzenli salınım yoksa false. */
+  hesapla(now){
+    const s=this.s; this.f=0; this.A=0; this.rms=0;
+    if(s.length<20 || now-s[s.length-1].t > 0.5) return false;
+    // en çok değişen eksen (telefon hangi yönde sallanıyorsa)
+    const K=['x','y','z'], m=[0,0,0], v=[0,0,0];
+    for(const p of s){ m[0]+=p.x; m[1]+=p.y; m[2]+=p.z; }
+    for(let i=0;i<3;i++) m[i]/=s.length;
+    for(const p of s){ v[0]+=(p.x-m[0])**2; v[1]+=(p.y-m[1])**2; v[2]+=(p.z-m[2])**2; }
+    const ax = v.indexOf(Math.max(v[0],v[1],v[2])), key=K[ax]; this.axis=ax;
+    // alçak geçiren süzgeç: elin titremesini ve gürültüyü azaltır
+    const RC = 1/(2*Math.PI*FC3), sig=[], ham=[]; let yy = s[0][key]-m[ax];
+    for(let i=0;i<s.length;i++){ const d = i ? s[i].t-s[i-1].t : 0, al = d/(RC+d), v=s[i][key]-m[ax]; yy += al*(v-yy); sig.push(yy); ham.push(v); }
+    let r=0; for(const q of sig) r+=q*q; r=Math.sqrt(r/sig.length);
+    if(r < 0.5) return false;                         // sallama yok
+    // sıfırdan geçişler (gürültüye karşı eşikli)
+    const h=0.35*r; let st=0, tz=null; const cr=[];
+    for(let i=1;i<sig.length;i++){
+      const a=sig[i-1], b=sig[i];
+      if((a<0)!==(b<0)) tz = s[i-1].t + (s[i].t-s[i-1].t)*(a/(a-b));
+      if(b>h && st!==1){ if(st===-1 && tz!=null) cr.push(tz); st=1; }
+      else if(b<-h && st!==-1){ if(st===1 && tz!=null) cr.push(tz); st=-1; }
+    }
+    if(cr.length<5) return false;                    // en az 2 tam periyot
+    // periyot = iki geçiş sonrası (yarım periyotlar eşit olmasa da doğru)
+    const P=[]; for(let i=2;i<cr.length;i++) P.push(cr[i]-cr[i-2]);
+    const son=P.slice(-5).sort((a,b)=>a-b), T=son[son.length>>1];
+    const f=1/T;
+    if(!(f>=0.4 && f<=10)) return false;
+    if(now-cr[cr.length-1] > Math.max(0.6, 1.5*T)) return false;   // sallama durdu
+    // genlik: ivmenin f frekanslı bileşeni (tam sayıda periyot üzerinden Fourier katsayısı)
+    const nP=Math.max(1, Math.min(Math.floor(2.5/T), 4)), t0=now-nP*T, w=2*Math.PI*f;
+    let re=0, im=0, Tw=0;
+    for(let i=1;i<sig.length;i++){ if(s[i-1].t<t0) continue; const d=s[i].t-s[i-1].t, tm=(s[i].t+s[i-1].t)/2, v=(ham[i]+ham[i-1])/2;
+      re+=v*Math.cos(w*tm)*d; im+=v*Math.sin(w*tm)*d; Tw+=d; }
+    if(Tw<0.5*nP*T) return false;
+    const a1=2*Math.hypot(re,im)/Tw;                 // temel bileşenin tepe ivmesi (m/s²)
+    this.f=f; this.rms=r; this.A=a1/(w*w)*100;          // A = a / (2πf)², cm
+    return true;
+  }
+}
+
+const LEVELS3 = [
+  {t:'Keşif: frekans', d:g=>`Telefonu dik tut ve <b>sağa-sola</b> salla. Önce yavaş, sonra hızlı salla: hoparlörden gelen sesin <b>inceliği</b> nasıl değişiyor? <b>3 farklı ritim</b> dene; her ritmi yaklaşık <b>2 saniye düzenli</b> sürdür, oyun kendisi kaydeder.`},
+  {t:'Keşif: genlik', d:g=>`Bu kez ritmini (frekansı) <b>aynı tut</b>, salınımın <b>genişliğini</b> değiştir: küçük, orta, büyük salınım. <b>3 farklı genlik</b> dene. Sesin inceliği mi değişiyor, şiddeti mi?`},
+  {t:'Hedef frekans', d:g=>`Hoparlörden <b>hedef frekansta</b> ses gelmeli. Ses frekansı = ${g.k} × salınım frekansı. Kaç Hz sallaman gerektiğini hesapla, sonra sesi hedefte <b>${fmt(g.holdNeed,g.holdNeed%1?1:0)} saniye</b> tut.`},
+  {t:'Hedef şiddet', d:g=>`Ses şiddeti hedef değerde olmalı. Şiddet = 10 dB/cm × genlik. Gereken <b>genliği</b> hesapla ve ${fmt(g.holdNeed,g.holdNeed%1?1:0)} saniye tut. Frekans serbest.`},
+  {t:'Gizemli ses', d:g=>`Değerleri gizli bir ses var. <b>Dinle</b> ve osiloskoptaki kesikli dalgaya bak: dalgalar sık mı seyrek mi, büyük mü küçük mü? Aynı sesi sallayarak üret ve ${fmt(g.holdNeed,g.holdNeed%1?1:0)} saniye tut.`},
+];
+const ERR3 = e => e<=0.05?3 : e<=0.10?2 : e<=0.20?1 : 0;
+
+const G3 = {
+  cv:null, ctx:null, W:0, Hpx:0, dpr:1,
+  k:50, dbcm:10, harm:true, soundOn:true, tol:0.20, holdNeed:2,
+  est:new SalinimOlcer(), lastMotion:-99, shownAt:0, manual:false, manShown:null, autoToast:false,
+  f:0, A:0, ok:false, ph:0, ph2:0, lastNow:0,
+  level:1, recs:[], trials:[], target:null, solved:false, hold:0, holdV:[], grace:0,
+  stab:[], stabStart:0, lastWarn:0, errF:0, errA:0, gmode:'ff',
+  ac:null, osc:null, gn:null, previewOn:false,
+
+  init(){
+    this.cv=$('#cv3'); this.ctx=this.cv.getContext('2d');
+    new ResizeObserver(()=>this.resize()).observe($('#stageWrap3'));
+    window.addEventListener('devicemotion', e=>this.motion(e));
+    document.addEventListener('visibilitychange', ()=>{ if(document.hidden) this.mute(); });
+    this.bind(); this.setLevel(1);
+    requestAnimationFrame(t=>this.loop(t));
+  },
+  active(){ return $('#game3').classList.contains('active'); },
+  onShow(){ this.resize(); this.buildChips(); G.keepAwake(); this.audioInit(); this.est.reset(); this.shownAt=performance.now()/1000; this.autoToast=false; },
+  resize(){ const r=$('#stageWrap3').getBoundingClientRect(); if(!r.width) return;
+    this.dpr=Math.min(devicePixelRatio||1,3); this.cv.width=r.width*this.dpr; this.cv.height=r.height*this.dpr; this.W=r.width; this.Hpx=r.height; },
+
+  /* ----- sensör ----- */
+  motion(e){
+    if(!this.active()) return;
+    let a=e.acceleration, wg=false;
+    if(!a || a.x==null){ a=e.accelerationIncludingGravity; wg=true; }
+    if(!a || a.x==null) return;
+    const now=performance.now()/1000; this.lastMotion=now;
+    this.est.ekle(now, a.x, a.y||0, a.z||0, wg);
+  },
+  hasSensor(now){ return now-this.lastMotion < 1; },
+  manualMode(now){ return this.manual || (!this.hasSensor(now) && now-this.shownAt > 1.5); },
+
+  /* ----- ses (Web Audio) ----- */
+  audioInit(){
+    if(this.ac){ if(this.ac.state==='suspended') this.ac.resume(); return; }
+    try{
+      const A=this.ac=new (window.AudioContext||window.webkitAudioContext)();
+      this.osc=A.createOscillator(); this.gn=A.createGain(); this.gn.gain.value=0;
+      this.applyWave(this.osc); this.osc.frequency.value=100;
+      this.osc.connect(this.gn).connect(A.destination); this.osc.start();
+    }catch(e){ this.ac=null; }
+  },
+  applyWave(o){
+    if(this.harm && this.ac.createPeriodicWave){
+      const re=new Float32Array([0,0,0,0,0,0]), im=new Float32Array([0,1,.55,.35,.22,.14]);
+      o.setPeriodicWave(this.ac.createPeriodicWave(re,im));
+    } else o.type='sine';
+  },
+  mute(){ if(this.gn && this.ac) this.gn.gain.setTargetAtTime(0, this.ac.currentTime, 0.02); },
+  audio(){
+    if(!this.ac) return; const t=this.ac.currentTime;
+    const live=this.soundOn && this.ok && !this.previewOn;
+    this.gn.gain.setTargetAtTime(live ? this.vol(this.A) : 0, t, 0.04);
+    if(this.ok) this.osc.frequency.setTargetAtTime(Math.max(20, this.k*this.f), t, 0.03);
+  },
+  vol(A){ return Math.min(1, Math.max(0, A)/10)*0.8; },          // ses dalgasının genliği ∝ salınım genliği
+  playTone(fs, A, dur=1.6){
+    this.audioInit(); if(!this.ac) return;
+    const a=this.ac, o=a.createOscillator(), g=a.createGain(), t=a.currentTime, v=this.vol(A);
+    this.applyWave(o); o.frequency.value=fs;
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(v,t+0.05); g.gain.setValueAtTime(v,t+dur-0.1); g.gain.linearRampToValueAtTime(0,t+dur);
+    o.connect(g).connect(a.destination); o.start(t); o.stop(t+dur+0.05);
+    this.previewOn=true; clearTimeout(this._pv); this._pv=setTimeout(()=>{ this.previewOn=false; }, dur*1000);
+  },
+  chime(){
+    if(!this.ac) return; const a=this.ac, t=a.currentTime;
+    [660,880].forEach((fq,i)=>{ const o=a.createOscillator(), g=a.createGain(); o.frequency.value=fq;
+      g.gain.setValueAtTime(0.25,t+i*0.12); g.gain.exponentialRampToValueAtTime(0.001,t+i*0.12+0.18);
+      o.connect(g).connect(a.destination); o.start(t+i*0.12); o.stop(t+i*0.12+0.2); });
+  },
+  sndLbl(){ $('#sndBtn3').textContent = this.soundOn ? '🔇 SESİ KAPAT' : '🔊 SESİ AÇ'; },
+
+  /* ----- arayüz ----- */
+  bind(){
+    $('#g3Back').onclick=()=>show('map');
+    $('#man3').onchange=e=>{ this.manual=e.target.checked; this.resetHold(); this.stab=[]; };
+    const sl=()=>{ $('#fsl3v').textContent=fmt(parseNum($('#fsl3').value),1)+' Hz'; $('#Asl3v').textContent=fmt(parseNum($('#Asl3').value),1)+' cm'; };
+    $('#fsl3').oninput=sl; $('#Asl3').oninput=sl; sl();
+    $('#sndBtn3').onclick=()=>{ this.audioInit(); this.soundOn=!this.soundOn; this.sndLbl(); };
+    $('#graphBtn3').onclick=()=>{ this.renderTable(); $('#graphSheet3').classList.add('show'); this.drawGraph(); };
+    $('#setBtn3').onclick=()=>$('#setSheet3').classList.add('show');
+    $('#clrBtn3').onclick=()=>{ this.trials=[]; this.renderTable(); this.drawGraph(); };
+    $('#k3').onchange=e=>{ this.k=+e.target.value; this.setLevel(this.level); };
+    $('#harm3').onchange=e=>{ this.harm=e.target.checked; if(this.osc) this.applyWave(this.osc); };
+    $('#hold3').onchange=e=>{ this.holdNeed=+e.target.value; this.resetHold(); this.renderTask(); };
+    $('#gmode3').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      $('#gmode3').querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b)); this.gmode=b.dataset.m; this.drawGraph(); });
+  },
+  buildChips(){
+    const c=$('#chips3'); c.innerHTML='';
+    for(let l=1;l<=5;l++){
+      const b=document.createElement('button'); b.className='chip'; b.style.background=LEVEL_COLORS[l-1];
+      const s=Store.stars(3,l); if(s) b.classList.add('done'); if(l===this.level) b.classList.add('on');
+      b.innerHTML=(Store.unlocked(3,l)?l:'🔒')+(s?`<span class="st">${'★'.repeat(s)}</span>`:'');
+      b.onclick=()=>{ if(!Store.unlocked(3,l)) return toast('Önce bir önceki seviyeyi geç.'); this.setLevel(l); };
+      c.appendChild(b);
+    }
+  },
+  setLevel(l){
+    this.level=l; this.recs=[]; this.stab=[]; this.target=null; this.solved=false; this.resetHold();
+    $('#scale3').textContent=`1 Hz → ${this.k} Hz · 1 cm → 10 dB`;
+    if(l>=3) this.newTarget(); else this.renderTask();
+    this.buildChips();
+  },
+  newTarget(){
+    const pick=a=>a[Math.floor(Math.random()*a.length)];
+    const fs=[2,2.5,3,3.5,4], As=[2,2.5,3,4,5,6];   // 100–200 Hz: telefon hoparlörü çok alçak sesleri zayıf çalar
+    const old=this.target;
+    for(let i=0;i<10;i++){
+      if(this.level===3) this.target={f:pick(fs)};
+      if(this.level===4) this.target={A:pick(As)};
+      if(this.level===5) this.target={f:pick(fs), A:pick(As)};
+      if(!old || JSON.stringify(old)!==JSON.stringify(this.target)) break;
+    }
+    this.solved=false; this.resetHold(); this.renderTask();
+  },
+  resetHold(){ this.hold=0; this.holdV=[]; this.grace=0; },
+  tFs(){ return Math.round(this.k*this.target.f); },
+  tDb(){ return Math.round(this.dbcm*this.target.A); },
+  renderTask(){
+    const L=LEVELS3[this.level-1]; let h=`<b>Seviye ${this.level} – ${L.t}.</b> ${L.d(this)}`;
+    const lis=`<button class="btn ghost mini" id="pl3">▶ Dinle</button>`, nt=`<button class="btn ghost mini" id="nt3">Yeni hedef</button>`;
+    if(this.level===3) h+=`<div class="row">🎯 Hedef ses frekansı: <b style="font-size:17px">${this.tFs()} Hz</b> ${lis} ${nt}</div>`;
+    if(this.level===4) h+=`<div class="row">🎯 Hedef ses şiddeti: <b style="font-size:17px">${this.tDb()} dB</b> ${lis} ${nt}</div>`;
+    if(this.level===5) h+=`<div class="row">🎯 Gizemli ses: <b style="font-size:17px">? Hz · ? dB</b> ${lis} ${nt.replace('Yeni hedef','Yeni ses')}</div>`;
+    $('#task3').innerHTML=h;
+    const p=$('#pl3'); if(p) p.onclick=()=>{ const t=this.target;
+      this.playTone(t.f!=null ? this.k*t.f : this.k*2, t.A!=null ? t.A : 4); };
+    const n=$('#nt3'); if(n) n.onclick=()=>this.newTarget();
+  },
+
+  /* ----- döngü ----- */
+  loop(ms){
+    const now=ms/1000, dt=Math.min(0.05, Math.max(0, now-(this.lastNow||now))); this.lastNow=now;
+    if(this.active()){
+      const t=performance.now()/1000;
+      this.measure(t, dt); this.game(t, dt); this.audio(); this.hud(); this.orient(t); this.draw(dt);
+    }
+    requestAnimationFrame(x=>this.loop(x));
+  },
+  measure(now, dt){
+    const man=this.manualMode(now);
+    if(man!==this.manShown){ this.manShown=man; $('#man3row').style.display=man?'':'none';
+      if(man && !this.manual && !this.autoToast){ this.autoToast=true; toast('Hareket sensörü verisi gelmiyor: kaydırıcılarla dene.', 2800); } }
+    let f=0, A=0, ok=false;
+    if(man){ f=parseNum($('#fsl3').value); A=parseNum($('#Asl3').value); ok = f>=0.3 && A>=0.1; }
+    else if(this.est.hesapla(now)){ f=this.est.f; A=Math.min(30, this.est.A); ok=true; }
+    if(ok){ const al = man ? 1 : 1-Math.exp(-dt/0.25);
+      this.f = this.ok ? this.f+al*(f-this.f) : f; this.A = this.ok ? this.A+al*(A-this.A) : A; }
+    this.ok=ok;
+  },
+  game(now, dt){
+    if(this.level<=2) return this.explore(now);
+    if(this.solved || !this.target) return;
+    const t=this.target;
+    this.errF = t.f!=null ? Math.abs(this.f-t.f)/t.f : 0;
+    this.errA = t.A!=null ? Math.abs(this.A-t.A)/t.A : 0;
+    const inBand = this.ok && !this.previewOn && this.errF<=this.tol && this.errA<=this.tol;
+    if(inBand){ this.hold+=dt; this.grace=0; this.holdV.push({f:this.f, A:this.A}); }
+    else if(this.hold>0){ this.grace+=dt; if(this.grace>0.4) this.resetHold(); }
+    if(this.hold>=this.holdNeed) this.finishTarget();
+  },
+  explore(now){
+    if(!this.ok){ this.stab=[]; this.stabStart=Math.max(this.stabStart, now); return; }
+    if(!this.stab.length && now<this.stabStart) return;          // kayıttan sonra kısa ara
+    if(!this.stab.length) this.stabStart=now;
+    this.stab.push({t:now, f:this.f, A:this.A});
+    while(this.stab.length && now-this.stab[0].t>1.5) this.stab.shift();
+    if(now-this.stabStart < 1.5) return;
+    const sp=a=>{ const mn=Math.min(...a), mx=Math.max(...a), me=a.reduce((x,y)=>x+y,0)/a.length; return {me, s:(mx-mn)/Math.max(me,1e-6)}; };
+    const F=sp(this.stab.map(x=>x.f)), Am=sp(this.stab.map(x=>x.A));
+    const L=this.level;
+    const stable = L===1 ? F.s<=0.25 : (F.s<=0.35 && Am.s<=0.35);
+    if(!stable) return;
+    const dup = L===1 ? this.recs.some(r=>Math.abs(r.f-F.me)<0.5) : this.recs.some(r=>Math.abs(r.A-Am.me)<1.2);
+    if(dup){ if(now-this.lastWarn>3){ this.lastWarn=now;
+      toast(L===1 ? 'Bu ritmi zaten kaydettin; daha hızlı ya da daha yavaş salla.' : 'Bu genliği zaten kaydettin; daha dar ya da daha geniş salla.'); } return; }
+    const r={f:F.me, A:Am.me, lvl:L}; this.recs.push(r); this.trials.push(r);
+    this.stab=[]; this.stabStart=now+0.8; this.chime();
+    const n=this.recs.length;
+    toast(`Kayıt ${n}/3: f = ${fmt(r.f,1)} Hz, A = ${fmt(r.A,1)} cm → ${Math.round(this.k*r.f)} Hz, ${Math.round(this.dbcm*r.A)} dB`, 2600);
+    if(n===3) setTimeout(()=>this.exploreDone(), 900);
+  },
+  exploreDone(){
+    if(this.recs.length<3) return;
+    const k=this.k, L=this.level;
+    const list = [...this.recs].sort((a,b)=>L===1 ? a.f-b.f : a.A-b.A)
+      .map(r=>`f = ${fmt(r.f,1)} Hz, A = ${fmt(r.A,1)} cm → <b>${Math.round(k*r.f)} Hz, ${Math.round(this.dbcm*r.A)} dB</b>`).join('<br>');
+    if(L===1){
+      this.result(3, `${list}<br><br>Hızlı salladıkça (frekans arttıkça) ses <b>inceldi (tizleşti)</b>, yavaşlayınca <b>kalınlaştı (pesleşti)</b>. Frekans, bir saniyedeki titreşim sayısıdır (birimi Hz). Fizikte sesin inceliğine–kalınlığına <b>sesin yüksekliği</b> denir ve frekansa bağlıdır.<br><small>Not: Elin saniyede yüzlerce kez titreşemez; oyun salınım frekansını ${k} ile çarpıp sese dönüştürdü. Gerçek bir ses kaynağında (gitar teli, hoparlör zarı) ses frekansı kaynağın kendi titreşim frekansına eşittir.</small>`);
+    } else {
+      const fs=this.recs.map(r=>r.f), mn=Math.min(...fs), mx=Math.max(...fs), same=(mx-mn)/((mx+mn)/2)<=0.3;
+      const fl = same ? `Frekansı neredeyse aynı tuttun (${fmt(mn,1)}–${fmt(mx,1)} Hz), bu yüzden sesin inceliği değişmedi.` :
+        `Frekansın da değişti (${fmt(mn,1)}–${fmt(mx,1)} Hz); bu yüzden sesin inceliği de biraz değişti. Bir dahaki sefere ritmini sabit tutmayı dene.`;
+      this.result(3, `${list}<br><br>Genlik arttıkça ses <b>şiddetlendi</b> (daha gür duyuldu). ${fl} Dalganın genliği sesin <b>şiddetini</b> (taşıdığı enerjiyi) belirler; frekansı ise inceliğini.<br><small>Dikkat: Günlük dilde “sesi yükselt” şiddeti artır demektir; fizikte “sesin yüksekliği” frekansla ilgilidir. Oyundaki dB değeri 1 cm = 10 dB seçilmiş bir oyun ölçeğidir. Gerçekte ses şiddeti genliğin karesiyle orantılıdır ve desibel ölçeği logaritmiktir: genlik 2 katına çıkınca yaklaşık 6 dB artar.</small>`);
+    }
+  },
+  finishTarget(){
+    if(!this.holdV.length) return;
+    const hv=this.holdV.slice(Math.floor(this.holdV.length*0.4)), n=hv.length;   // son %60: başlangıçtaki yaklaşma payı sayılmaz
+    const mf=hv.reduce((s,v)=>s+v.f,0)/n, mA=hv.reduce((s,v)=>s+v.A,0)/n;
+    const t=this.target, eF=t.f!=null?Math.abs(mf-t.f)/t.f:0, eA=t.A!=null?Math.abs(mA-t.A)/t.A:0;
+    this.solved=true; this.chime(); this.trials.push({f:mf, A:mA, lvl:this.level});
+    const k=this.k, L=this.level, pct=e=>'%'+fmt(e*100,1);
+    if(L===3) return this.result(ERR3(eF), `Hedef <b>${this.tFs()} Hz</b>, senin sesin ortalama <b>${Math.round(k*mf)} Hz</b> (salınım ${fmt(mf,2)} Hz). Hata: ${pct(eF)}<br><small>Gerekli salınım frekansı: f = ${this.tFs()} / ${k} = ${fmt(t.f,1)} Hz, yani saniyede ${fmt(t.f,1)} gidiş-geliş. Periyot T = 1/f = ${fmt(1/t.f,2)} s.</small>`);
+    if(L===4) return this.result(ERR3(eA), `Hedef <b>${this.tDb()} dB</b>, senin sesin ortalama <b>${Math.round(this.dbcm*mA)} dB</b> (genlik ${fmt(mA,1)} cm). Hata: ${pct(eA)}<br><small>Gerekli genlik: A = ${this.tDb()} / 10 = ${fmt(t.A,1)} cm. Genlik, salınımın denge noktasından en uç noktaya uzaklığıdır (iki uç arası 2A).</small>`);
+    this.result(ERR3(Math.max(eF,eA)), `Gizemli ses: <b>${this.tFs()} Hz, ${this.tDb()} dB</b> (salınım ${fmt(t.f,1)} Hz, ${fmt(t.A,1)} cm).<br>Senin sesin: <b>${Math.round(k*mf)} Hz, ${Math.round(this.dbcm*mA)} dB</b>.<br>Frekans hatası ${pct(eF)}, şiddet hatası ${pct(eA)}<br><small>Osiloskopta dalgalar ne kadar sıksa frekans o kadar büyük; dalga ne kadar yüksekse genlik (şiddet) o kadar büyük.</small>`);
+  },
+  result(stars, html){
+    const L=this.level; Store.setStars(3, L, stars); this.buildChips();
+    const st=[1,2,3].map(i=>`<span class="${i<=stars?'':'off'}">★</span>`).join('');
+    const pass=stars>0, last=L===5;
+    $('#resIn3').innerHTML=`<h3>${pass?'Tebrikler!':'Biraz daha yaklaş!'}</h3><div class="stars">${st}</div><p>${html}</p>
+      <div class="btns"><button class="btn ghost" id="rAgain3">Tekrar dene</button>
+      ${pass&&!last?'<button class="btn" id="rNext3">Sonraki seviye ›</button>':''}
+      ${pass&&last?'<button class="btn" id="rMap3">Haritaya dön</button>':''}</div>`;
+    $('#resSheet3').classList.add('show');
+    const close=()=>$('#resSheet3').classList.remove('show');
+    $('#rAgain3').onclick=()=>{ close(); L<=2 ? this.setLevel(L) : this.newTarget(); };
+    if($('#rNext3')) $('#rNext3').onclick=()=>{ close(); this.setLevel(L+1); };
+    if($('#rMap3')) $('#rMap3').onclick=()=>{ close(); show('map'); };
+  },
+  hud(){
+    const ok=this.ok;
+    $('#fv3').textContent = ok ? fmt(this.f,1)+' Hz' : '–';
+    $('#Av3').textContent = ok ? fmt(this.A,1)+' cm' : '–';
+    $('#sfv3').textContent = ok ? Math.round(this.k*this.f)+' Hz' : '–';
+    $('#sdv3').textContent = ok ? Math.round(this.dbcm*this.A)+' dB' : '–';
+  },
+  orient(now){
+    const o=$('#orient3'); let txt, bad=false;
+    if(this.manualMode(now)) txt = this.manual ? '🎚 kaydırıcı modu' : '📱 sensör yok · kaydırıcı modu';
+    else if(!this.hasSensor(now)){ txt='📱 sensör bekleniyor'; }
+    else if(this.ok) txt='📳 salınım algılandı ✓';
+    else { txt='📳 sağa-sola salla'; bad=true; }
+    if(o.textContent!==txt) o.textContent=txt;
+    o.classList.toggle('bad', bad);
+  },
+
+  /* ----- çizim ----- */
+  rr(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); },
+  hint(){
+    const t=this.target, L=this.level;
+    if(L<=2){
+      if(!this.ok) return {s:this.manualMode(performance.now()/1000)?'Kaydırıcılarla f ve A seç':'Telefonu sağa-sola salla', c:'#4a5366'};
+      return {s:L===1?'Ritmini 2 saniye düzenli tut…':'Genliği 2 saniye sabit tut…', c:'#16723a'};
+    }
+    if(this.solved) return {s:'Hedefe ulaştın ✓', c:'#16723a'};
+    if(!this.ok) return {s:'Salla ve sesi hedefe getir', c:'#4a5366'};
+    const p=[];
+    if(t.f!=null && this.errF>this.tol) p.push(this.f<t.f ? '⏩ daha hızlı salla (ses daha ince olmalı)' : '⏪ daha yavaş salla (ses daha kalın olmalı)');
+    if(t.A!=null && this.errA>this.tol) p.push(this.A<t.A ? '↔ daha geniş salla (daha şiddetli)' : '→← daha dar salla (daha zayıf)');
+    return p.length ? {s:p.join(' · '), c:'#b3261e'} : {s:'Hedefte! Böyle devam ✓', c:'#16723a'};
+  },
+  gauge(c, x, y, w, label, val, max, tgt, unit, nums){
+    c.fillStyle='#4a5366'; c.font='11px system-ui'; c.textAlign='left'; c.textBaseline='bottom'; c.fillText(label, x, y-5);
+    c.fillStyle='#e3e7ef'; c.fillRect(x, y, w, 8);
+    const X=v=>x+Math.min(1,Math.max(0,v/max))*w;
+    if(tgt!=null){ c.fillStyle='rgba(20,176,75,.35)'; c.fillRect(X(tgt*(1-this.tol)), y, X(tgt*(1+this.tol))-X(tgt*(1-this.tol)), 8);
+      c.fillStyle='#14b04b'; c.fillRect(X(tgt)-1, y-3, 2, 14); }
+    if(this.ok){ const vx=X(val); c.fillStyle='#d23a2f'; c.beginPath(); c.moveTo(vx,y+9); c.lineTo(vx-6,y+19); c.lineTo(vx+6,y+19); c.fill(); }
+    if(nums){ c.fillStyle='#6b7385'; c.textBaseline='top'; c.textAlign='left'; c.fillText('0', x, y+10); c.textAlign='right'; c.fillText(max+' '+unit, x+w, y+10); }
+  },
+  draw(dt){
+    const c=this.ctx, W=this.W, H=this.Hpx; if(!W || H<120) return;
+    c.setTransform(this.dpr,0,0,this.dpr,0,0); c.clearRect(0,0,W,H);
+    const gr=c.createLinearGradient(0,0,0,H); gr.addColorStop(0,'#eef4ff'); gr.addColorStop(1,'#ffffff'); c.fillStyle=gr; c.fillRect(0,0,W,H);
+    const ok=this.ok, k=this.k, fs=k*this.f, dB=this.dbcm*this.A;
+    const topH=Math.max(190, Math.min(240, H*0.44)), lw=Math.max(150, W-146);
+    this.ph += 2*Math.PI*(ok?this.f:0)*dt; this.ph2 += 2*Math.PI*0.6*dt;
+
+    // --- telefon (salınım) ---
+    const pcx=lw*0.42, pcy=topH*0.34, pw=30, ph=54;
+    const Av = ok ? Math.min(lw*0.32, 6+this.A*5) : 0, px=pcx + Av*Math.sin(this.ph);
+    c.strokeStyle='#8a93a6'; c.setLineDash([4,4]); c.beginPath(); c.moveTo(pcx, pcy-ph/2-8); c.lineTo(pcx, pcy+ph/2+6); c.stroke(); c.setLineDash([]);
+    c.fillStyle='#1d2433'; this.rr(c, px-pw/2, pcy-ph/2, pw, ph, 6); c.fill();
+    c.fillStyle='#9fc3ff'; this.rr(c, px-pw/2+3, pcy-ph/2+6, pw-6, ph-14, 3); c.fill();
+    // çift yönlü ok: salınım genişliği
+    const ay=pcy+ph/2+16, a0=pcx-Av-pw/2-4, a1=pcx+Av+pw/2+4;
+    c.strokeStyle='#1d2433'; c.fillStyle='#1d2433'; c.lineWidth=1.3; c.beginPath(); c.moveTo(a0,ay); c.lineTo(a1,ay); c.stroke();
+    [[a0,1],[a1,-1]].forEach(([xx,d])=>{ c.beginPath(); c.moveTo(xx,ay); c.lineTo(xx+7*d,ay-4); c.lineTo(xx+7*d,ay+4); c.fill(); });
+    c.lineWidth=1; c.font='11px system-ui'; c.fillStyle='#4a5366'; c.textAlign='center'; c.textBaseline='top';
+    c.fillText('salınım', pcx, ay+6);
+
+    // --- hoparlör ---
+    const sx=Math.max(26, lw*0.16), sy=topH*0.80;
+    c.fillStyle='#1d2433'; c.fillRect(sx-12, sy-7, 9, 14);
+    c.beginPath(); c.moveTo(sx-3, sy-7); c.lineTo(sx+9, sy-16); c.lineTo(sx+9, sy+16); c.lineTo(sx-3, sy+7); c.closePath(); c.fill();
+    const arcs = ok ? Math.max(1, Math.min(4, Math.ceil(dB/20))) : 0;
+    c.strokeStyle='#1d2433'; c.lineWidth=3; c.lineCap='round';
+    for(let i=0;i<arcs;i++){ c.globalAlpha=1-i*0.18; c.beginPath(); c.arc(sx+9, sy, 10+i*8, -0.7, 0.7); c.stroke(); }
+    c.globalAlpha=1; c.lineWidth=1; c.lineCap='butt';
+    c.textAlign='left'; c.textBaseline='middle'; const tx=sx+50;
+    c.font='bold 14px system-ui'; c.fillStyle='#b3261e';
+    c.fillText(ok?`${Math.round(fs)} Hz`:'sessiz', tx, sy-9);
+    if(ok) c.fillText(`${Math.round(dB)} dB`, tx, sy+9);
+    c.font='11px system-ui'; c.fillStyle='#4a5366'; c.textAlign='center'; c.fillText('hoparlör', sx, sy+28);
+
+    // --- orta şerit: ipucu, kayıtlar / hedef göstergeleri ---
+    let y=topH+6; const hn=this.hint();
+    c.font='bold 14px system-ui'; c.fillStyle=hn.c; c.textAlign='center'; c.textBaseline='top';
+    let hs=hn.s; while(c.measureText(hs).width>W-16 && hs.length>10) hs=hs.slice(0,-2); if(hs!==hn.s) hs+='…';
+    c.fillText(hs, W/2, y); y+=26;
+    const L=this.level, bx=12, bw=W-24;
+    if(L<=2){
+      for(let i=0;i<3;i++){ const r=this.recs[i], cx=bx+bw*(i+0.5)/3;
+        c.fillStyle=r?LEVEL_COLORS[L-1]:'#e3e7ef'; c.beginPath(); c.arc(cx-38, y+8, 8, 0, 7); c.fill();
+        c.fillStyle=r?'#fff':'#8a93a6'; c.font='bold 11px system-ui'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(i+1, cx-38, y+8);
+        c.fillStyle='#1d2433'; c.font='12px system-ui'; c.textAlign='left';
+        c.fillText(r ? (L===1?`${Math.round(k*r.f)} Hz`:`${Math.round(this.dbcm*r.A)} dB`) : '—', cx-26, y+8); }
+      const prog = this.stab.length ? Math.min(1,(performance.now()/1000-this.stabStart)/1.5) : 0;
+      c.fillStyle='#e3e7ef'; c.fillRect(bx, y+22, bw, 5); c.fillStyle='#14b04b'; c.fillRect(bx, y+22, bw*prog, 5);
+    } else if(this.target){
+      const t=this.target;
+      if(L===3) this.gauge(c, bx, y+8, bw, 'ses frekansı', fs, k*6, k*t.f, 'Hz', true);
+      if(L===4) this.gauge(c, bx, y+8, bw, 'ses şiddeti', dB, 100, this.dbcm*t.A, 'dB', true);
+      if(L===5){ const hw=(bw-14)/2;
+        const close=e=>Math.max(0, 1-e/0.6);
+        [['frekans eşleşmesi',this.errF],['şiddet eşleşmesi',this.errA]].forEach(([lab,e],i)=>{ const xx=bx+i*(hw+14);
+          c.fillStyle='#4a5366'; c.font='11px system-ui'; c.textAlign='left'; c.textBaseline='bottom'; c.fillText(lab, xx, y+3);
+          c.fillStyle='#e3e7ef'; c.fillRect(xx, y+8, hw, 8);
+          c.fillStyle = e<=this.tol ? '#14b04b' : '#e3a008'; if(ok && !this.solved) c.fillRect(xx, y+8, hw*close(e), 8);
+          c.fillStyle='rgba(20,176,75,.5)'; c.fillRect(xx+hw*close(this.tol)-1, y+5, 2, 14); }); }
+      // hedefte kalma çubuğu
+      const p=Math.min(1, this.hold/this.holdNeed);
+      c.fillStyle='#e3e7ef'; c.fillRect(bx, y+30, bw, 6); c.fillStyle='#e3a008'; c.fillRect(bx, y+30, bw*(this.solved?1:p), 6);
+      c.fillStyle='#4a5366'; c.font='10.5px system-ui'; c.textAlign='right'; c.textBaseline='top';
+      c.fillText(`hedefte kal: ${fmt(this.solved?this.holdNeed:this.hold,1)} / ${fmt(this.holdNeed,1)} s`, bx+bw, y+38);
+    }
+
+    // --- osiloskop ---
+    const oy=topH+80, oh=H-oy-20, ox=8, ow=W-16; if(oh<60) return;
+    c.fillStyle='#0f1b2d'; this.rr(c, ox, oy, ow, oh, 10); c.fill();
+    const winMs=40*50/k, mid=oy+oh/2, amax=oh/2-16;
+    c.strokeStyle='rgba(120,220,160,.15)';
+    for(let i=1;i<8;i++){ const xx=ox+ow*i/8; c.beginPath(); c.moveTo(xx,oy+6); c.lineTo(xx,oy+oh-6); c.stroke(); }
+    for(let i=1;i<4;i++){ const yy=oy+oh*i/4; c.beginPath(); c.moveTo(ox+6,yy); c.lineTo(ox+ow-6,yy); c.stroke(); }
+    c.strokeStyle='rgba(120,220,160,.45)'; c.beginPath(); c.moveTo(ox+6,mid); c.lineTo(ox+ow-6,mid); c.stroke();
+    c.fillStyle='rgba(200,230,215,.85)'; c.font='10.5px system-ui'; c.textAlign='left'; c.textBaseline='top';
+    c.fillText('Ses dalgası (osiloskop)', ox+8, oy+5);
+    c.textAlign='right'; c.fillText(`yatay: 0 – ${fmt(winMs, winMs%1?1:0)} ms`, ox+ow-8, oy+5);
+    const wave=(f, A, col, dash)=>{
+      const amp=Math.min(1, Math.max(0,A)/8)*amax; c.strokeStyle=col; c.lineWidth=2; c.setLineDash(dash||[]);
+      c.beginPath(); for(let xx=0; xx<=ow-16; xx+=1.5){ const tms=xx/(ow-16)*winMs, yy=mid-amp*Math.sin(2*Math.PI*f*tms/1000 - this.ph2);
+        xx?c.lineTo(ox+8+xx,yy):c.moveTo(ox+8+xx,yy); } c.stroke(); c.setLineDash([]); c.lineWidth=1; };
+    if(L>=3 && this.target){ const t=this.target;
+      wave(t.f!=null?k*t.f:(ok?fs:k*2), t.A!=null?t.A:(ok?this.A:4), '#7fb2ff', [6,5]); }
+    if(ok) wave(fs, this.A, '#ff6b5e');
+    c.font='10.5px system-ui'; c.textAlign='left'; c.textBaseline='bottom'; c.fillStyle='#ff8c80';
+    c.fillText('— senin sesin', ox+8, oy+oh-4);
+    if(L>=3){ c.fillStyle='#9cc4ff'; c.fillText('- - hedef', ox+92, oy+oh-4); }
+    c.fillStyle='rgba(200,230,215,.6)'; c.textAlign='right'; c.fillText('dalga yavaşlatılarak gösteriliyor', ox+ow-8, oy+oh-4);
+    // ölçek notu
+    c.fillStyle='#4a5366'; c.font='10.5px system-ui'; c.textAlign='center'; c.textBaseline='bottom';
+    c.fillText(`Oyun ölçeği: 1 Hz salınım → ${k} Hz ses · 1 cm genlik → 10 dB`, W/2, H-3);
+  },
+
+  /* ----- grafik + tablo ----- */
+  renderTable(){
+    $('#tbody3').innerHTML=this.trials.map((r,i)=>`<tr><td>${i+1}</td><td>${fmt(r.f,2)}</td><td>${fmt(r.A,1)}</td><td>${Math.round(this.k*r.f)}</td><td>${Math.round(this.dbcm*r.A)}</td><td>${r.lvl}</td></tr>`).join('')
+      || '<tr><td colspan="6" style="text-align:center;color:#888">Henüz ölçüm yok</td></tr>';
+  },
+  drawGraph(){
+    const cv=$('#gcv3'), r=cv.getBoundingClientRect(), d=this.dpr; if(!r.width) return; cv.width=r.width*d; cv.height=r.height*d;
+    const c=cv.getContext('2d'); c.setTransform(d,0,0,d,0,0); const W=r.width,H=r.height; c.clearRect(0,0,W,H);
+    const m=this.gmode, k=this.k, ff=m==='ff';
+    const X=p=>ff?p.f:p.A, Y=p=>ff?k*p.f:this.dbcm*p.A;
+    const xmax=Math.max(ff?6:10, ...this.trials.map(X))*1.05, ymax=Math.max(ff?6*k:100, ...this.trials.map(Y))*1.05;
+    const Lm=46,R=10,T=12,B=34,pw=W-Lm-R,ph=H-T-B, sx=x=>Lm+x/xmax*pw, sy=y=>T+ph-Math.min(y,ymax)/ymax*ph;
+    c.font='11px system-ui'; c.fillStyle='#556';
+    const xs=G.niceStep(xmax/6), ys=G.niceStep(ymax/5);
+    c.textAlign='center'; c.textBaseline='top';
+    for(let x=0;x<=xmax;x+=xs){ c.strokeStyle='#eef'; c.beginPath(); c.moveTo(sx(x),T); c.lineTo(sx(x),T+ph); c.stroke(); c.fillText(fmt(x,xs<1?1:0),sx(x),T+ph+4); }
+    c.textAlign='right'; c.textBaseline='middle';
+    for(let y=0;y<=ymax;y+=ys){ c.strokeStyle='#eef'; c.beginPath(); c.moveTo(Lm,sy(y)); c.lineTo(Lm+pw,sy(y)); c.stroke(); c.fillText(fmt(y,0),Lm-5,sy(y)); }
+    c.strokeStyle='#556'; c.strokeRect(Lm,T,pw,ph);
+    c.textAlign='center'; c.textBaseline='bottom'; c.fillText(ff?'salınım frekansı f (Hz)':'salınım genliği A (cm)',Lm+pw/2,H-1);
+    c.save(); c.translate(11,T+ph/2); c.rotate(-Math.PI/2); c.textBaseline='middle'; c.fillText(ff?'ses frekansı (Hz)':'ses şiddeti (dB)',0,0); c.restore();
+    c.strokeStyle='#3f6fb5'; c.lineWidth=2; c.beginPath(); c.moveTo(sx(0),sy(0)); c.lineTo(sx(xmax),sy(ff?k*xmax:this.dbcm*xmax)); c.stroke(); c.lineWidth=1;
+    c.fillStyle='#3f6fb5'; c.textAlign='left'; c.textBaseline='top'; c.font='12px system-ui';
+    c.fillText(ff?`ses frekansı = ${k} × f (oyun ölçeği)`:'şiddet = 10 dB/cm × A (oyun ölçeği)', Lm+6, T+4);
+    this.trials.forEach(p=>{ c.fillStyle=LEVEL_COLORS[p.lvl-1]; c.beginPath(); c.arc(sx(X(p)),sy(Y(p)),4.5,0,7); c.fill(); });
+    if(!this.trials.length){ c.fillStyle='#999'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('Kayıt yaptıkça noktalar burada belirecek', Lm+pw/2, T+ph/2); }
+  }
+};
+
+/* =====================================================================
+   OYUN 4 – IŞIĞIN DALGA KARAKTERİ
+   Öğrenci telefonu sağa-sola sallar. Oyun 3'teki SalinimOlcer ile
+       salınım frekansı f (Hz) ve genliği A (cm) ölçülür.
+   Ekrandaki ışık panelinin
+       RENGİ      frekansa bağlıdır : f, görünür tayfa eşlenir (oyun ölçeği)
+       PARLAKLIĞI genliğe bağlıdır  : I = (A / 6 cm)² × %100   (gerçekte I ∝ A²)
+   Öğretmenin görselindeki gibi: 2 Hz, 3 cm → kırmızı, az parlak;
+                                 4 Hz, 5 cm → turuncu, çok parlak.
+   Gerçek görünür ışık: ν ≈ 4×10¹⁴ – 7,5×10¹⁴ Hz,  λ = c / ν ≈ 750 – 380 nm.
+   ===================================================================== */
+const ISIK = {
+  /* Renk bantlarının sınırları (salınım frekansı, Hz; ölçek s ile çarpılır) ve gerçek dalga boyları (nm).
+     kırmızı 1,0–3,4 · turuncu 3,4–4,6 · sarı 4,6–5,2 · yeşil 5,2–5,8 · mavi 5,8–6,4 · mor 6,4–7,0
+     Görseldeki gibi 2 Hz kırmızının, 4 Hz turuncunun ortasına düşer. */
+  edges:[1.0, 3.4, 4.6, 5.2, 5.8, 6.4, 7.0],
+  lams:[750, 620, 590, 570, 495, 450, 380],
+  names:['kırmızı','turuncu','sarı','yeşil','mavi','mor'],
+  AMAX:6,                                       // cm: en parlak genlik
+  /* f (Hz) → {band:-1 kızılötesi | 0..5 renk | 6 morötesi, lam: nm (görünürde), nu: THz} */
+  of(f, s){
+    const e=this.edges.map(x=>x*s), L=this.lams;
+    if(!(f>=e[0])) return {band:-1, lam:null, nu:null};
+    if(f>=e[6]) return {band:6, lam:null, nu:null};
+    let i=0; while(i<5 && f>=e[i+1]) i++;
+    const u=(f-e[i])/(e[i+1]-e[i]), lam=L[i]+u*(L[i+1]-L[i]);
+    return {band:i, lam, nu:299792.458/lam};
+  },
+  bandOf(f, s){ return this.of(f,s).band; },
+  name(b){ return b<0 ? 'kızılötesi' : b>5 ? 'morötesi' : this.names[b]; },
+  bandRange(b, s){ return [this.edges[b]*s, this.edges[b+1]*s]; },
+  bandCenter(b, s){ const r=this.bandRange(b,s); return (r[0]+r[1])/2; },
+  /* dalga boyu → renk tonu (HSL hue, derece) */
+  HUE:[[750,0],[700,0],[620,14],[605,26],[590,38],[580,52],[570,72],[545,108],[520,128],[495,178],[470,218],[450,246],[420,268],[380,280]],
+  hue(lam){
+    const H=this.HUE; if(lam>=H[0][0]) return 0; if(lam<=H[H.length-1][0]) return H[H.length-1][1];
+    for(let i=0;i<H.length-1;i++){ const [l0,h0]=H[i],[l1,h1]=H[i+1];
+      if(lam<=l0 && lam>=l1) return h0+(l0-lam)/(l0-l1)*(h1-h0); }
+    return 0;
+  },
+  /* tam doygun renk (0..255), sonra parlaklık çarpanıyla karartılır */
+  rgb(lam, k=1){
+    const h=this.hue(lam)/60, x=1-Math.abs(h%2-1); let r,g,b;
+    if(h<1){r=1;g=x;b=0;} else if(h<2){r=x;g=1;b=0;} else if(h<3){r=0;g=1;b=x;}
+    else if(h<4){r=0;g=x;b=1;} else if(h<5){r=x;g=0;b=1;} else {r=1;g=0;b=x;}
+    k=Math.max(0,Math.min(1,k)); return [Math.round(r*255*k), Math.round(g*255*k), Math.round(b*255*k)];
+  },
+  css(lam, k=1, a=1){ const [r,g,b]=this.rgb(lam,k); return `rgba(${r},${g},${b},${a})`; },
+  /* parlaklık (%) ve ekrandaki ışıma çarpanı. Ekran rengi A/6 ile ölçeklenince
+     yayılan ışık yaklaşık (A/6)^2,2 olur; yani I ∝ A² ile uyumludur. */
+  bright(A){ const q=Math.min(1, Math.max(0,A)/this.AMAX); return 100*q*q; },
+  glow(A){ return Math.min(1, Math.max(0,A)/this.AMAX); },
+};
+
+const LEVELS4 = [
+  {t:'Keşif: frekans ve renk', d:g=>`Telefonu dik tut ve <b>sağa-sola</b> salla, ekrandaki ışık paneline bak. Önce yavaş, sonra hızlı salla: ışığın <b>rengi</b> nasıl değişiyor? <b>3 farklı ritim</b> dene; her ritmi yaklaşık <b>2 saniye düzenli</b> sürdür, oyun kendisi kaydeder.`},
+  {t:'Keşif: genlik ve parlaklık', d:g=>`Bu kez ritmini (frekansı) <b>aynı tut</b>, salınımın <b>genişliğini</b> değiştir: küçük, orta, büyük salınım. <b>3 farklı genlik</b> dene. Işığın rengi mi değişiyor, parlaklığı mı?`},
+  {t:'Hedef renk', d:g=>`Panel <b>hedef renkte</b> ışımalı. Rengi ne belirliyordu, frekans mı genlik mi? Tayf şeridine bak, doğru hızda salla ve rengi <b>${fmt(g.holdNeed,g.holdNeed%1?1:0)} saniye</b> tut. Parlaklık serbest.`},
+  {t:'Hedef parlaklık', d:g=>`Işık hedef parlaklıkta olmalı. Parlaklık = (A / 6 cm)² × %100. Gereken <b>genliği</b> hesapla ve ${fmt(g.holdNeed,g.holdNeed%1?1:0)} saniye tut. Renk serbest.`},
+  {t:'Gizemli ışık', d:g=>`Soldaki <b>hedef lambanın</b> rengi ve parlaklığı gizli. Aynı ışığı sallayarak üret: rengini eşlemek için <b>ritmini</b>, parlaklığını eşlemek için <b>genişliğini</b> ayarla ve ${fmt(g.holdNeed,g.holdNeed%1?1:0)} saniye tut.`},
+];
+const ERRB4 = e => e<=0.4?3 : e<=0.7?2 : 1;            // renk: bant merkezine uzaklık / yarı genişlik
+const ERRI4 = e => e<=0.10?3 : e<=0.20?2 : e<=0.30?1 : 0; // parlaklık: bağıl hata
+
+const G4 = {
+  cv:null, ctx:null, W:0, Hpx:0, dpr:1,
+  s:1, tolI:0.30, holdNeed:2,
+  est:new SalinimOlcer(), lastMotion:-99, shownAt:0, manual:false, manShown:null, autoToast:false,
+  f:0, A:0, ok:false, ph:0, lastNow:0, full:false,
+  level:1, recs:[], trials:[], target:null, solved:false, hold:0, holdV:[], grace:0,
+  stab:[], stabStart:0, lastWarn:0, inC:false, inI:false, eB:0, eI:0, gmode:'nf',
+
+  init(){
+    this.cv=$('#cv4'); this.ctx=this.cv.getContext('2d');
+    new ResizeObserver(()=>this.resize()).observe($('#stageWrap4'));
+    window.addEventListener('devicemotion', e=>this.motion(e));
+    this.bind(); this.setLevel(1);
+    requestAnimationFrame(t=>this.loop(t));
+  },
+  active(){ return $('#game4').classList.contains('active'); },
+  onShow(){ this.resize(); this.buildChips(); G.keepAwake(); this.est.reset(); this.shownAt=performance.now()/1000; this.autoToast=false; },
+  resize(){ const r=$('#stageWrap4').getBoundingClientRect(); if(!r.width) return;
+    this.dpr=Math.min(devicePixelRatio||1,3); this.cv.width=r.width*this.dpr; this.cv.height=r.height*this.dpr; this.W=r.width; this.Hpx=r.height; },
+
+  /* ----- sensör (Oyun 3 ile aynı) ----- */
+  motion(e){
+    if(!this.active()) return;
+    let a=e.acceleration, wg=false;
+    if(!a || a.x==null){ a=e.accelerationIncludingGravity; wg=true; }
+    if(!a || a.x==null) return;
+    const now=performance.now()/1000; this.lastMotion=now;
+    this.est.ekle(now, a.x, a.y||0, a.z||0, wg);
+  },
+  hasSensor(now){ return now-this.lastMotion < 1; },
+  manualMode(now){ return this.manual || (!this.hasSensor(now) && now-this.shownAt > 1.5); },
+  chime(){ G3.audioInit(); G3.chime(); },
+
+  /* ----- arayüz ----- */
+  bind(){
+    $('#g4Back').onclick=()=>show('map');
+    $('#man4').onchange=e=>{ this.manual=e.target.checked; this.resetHold(); this.stab=[]; };
+    const sl=()=>{ $('#fsl4v').textContent=fmt(parseNum($('#fsl4').value),1)+' Hz'; $('#Asl4v').textContent=fmt(parseNum($('#Asl4').value),1)+' cm'; };
+    $('#fsl4').oninput=sl; $('#Asl4').oninput=sl; sl();
+    $('#fullBtn4').onclick=()=>{ this.full=true; $('#full4').classList.add('show'); };
+    $('#full4x').onclick=e=>{ e.stopPropagation(); this.full=false; $('#full4').classList.remove('show'); };
+    $('#graphBtn4').onclick=()=>{ this.renderTable(); $('#graphSheet4').classList.add('show'); this.drawGraph(); };
+    $('#setBtn4').onclick=()=>$('#setSheet4').classList.add('show');
+    $('#clrBtn4').onclick=()=>{ this.trials=[]; this.renderTable(); this.drawGraph(); };
+    $('#s4').onchange=e=>{ this.s=+e.target.value; this.setLevel(this.level); };
+    $('#hold4').onchange=e=>{ this.holdNeed=+e.target.value; this.resetHold(); this.renderTask(); };
+    $('#gmode4').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      $('#gmode4').querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b)); this.gmode=b.dataset.m; this.drawGraph(); });
+  },
+  buildChips(){
+    const c=$('#chips4'); c.innerHTML='';
+    for(let l=1;l<=5;l++){
+      const b=document.createElement('button'); b.className='chip'; b.style.background=LEVEL_COLORS[l-1];
+      const s=Store.stars(4,l); if(s) b.classList.add('done'); if(l===this.level) b.classList.add('on');
+      b.innerHTML=(Store.unlocked(4,l)?l:'🔒')+(s?`<span class="st">${'★'.repeat(s)}</span>`:'');
+      b.onclick=()=>{ if(!Store.unlocked(4,l)) return toast('Önce bir önceki seviyeyi geç.'); this.setLevel(l); };
+      c.appendChild(b);
+    }
+  },
+  setLevel(l){
+    this.level=l; this.recs=[]; this.stab=[]; this.target=null; this.solved=false; this.resetHold();
+    $('#scale4').textContent = this.s===1 ? '2 Hz kırmızı · 4 Hz turuncu' : 'kolay ölçek';
+    if(l>=3) this.newTarget(); else this.renderTask();
+    this.buildChips();
+  },
+  newTarget(){
+    const pick=a=>a[Math.floor(Math.random()*a.length)];
+    const bands=[0,1,2,3,4,5], As=[2.5,3,3.5,4,4.5,5];
+    const old=this.target;
+    for(let i=0;i<10;i++){
+      if(this.level===3) this.target={b:pick(bands)};
+      if(this.level===4) this.target={A:pick(As)};
+      if(this.level===5) this.target={b:pick([0,1,2,3,4]), A:pick(As)};   // mor çok hızlı salınım ister; gizemli ışıkta yok
+      if(!old || JSON.stringify(old)!==JSON.stringify(this.target)) break;
+    }
+    this.solved=false; this.resetHold(); this.renderTask();
+  },
+  resetHold(){ this.hold=0; this.holdV=[]; this.grace=0; },
+  tI(){ return Math.round(ISIK.bright(this.target.A)); },
+  swatch(b){ const lam=(ISIK.lams[b]+ISIK.lams[b+1])/2;
+    return `<span style="display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-3px;background:${ISIK.css(lam)};border:1px solid #0002"></span>`; },
+  renderTask(){
+    const L=LEVELS4[this.level-1]; let h=`<b>Seviye ${this.level} – ${L.t}.</b> ${L.d(this)}`;
+    const nt=`<button class="btn ghost mini" id="nt4">Yeni hedef</button>`, t=this.target;
+    if(this.level===3) h+=`<div class="row">🎯 Hedef renk: ${this.swatch(t.b)} <b style="font-size:17px">${ISIK.names[t.b]}</b> ${nt}</div>`;
+    if(this.level===4) h+=`<div class="row">🎯 Hedef parlaklık: <b style="font-size:17px">%${this.tI()}</b> ${nt}</div>`;
+    if(this.level===5) h+=`<div class="row">🎯 Gizemli ışık: <b style="font-size:17px">? renk · ? parlaklık</b> ${nt.replace('Yeni hedef','Yeni ışık')}</div>`;
+    if(this.level===3 && t.b===5 && this.s===1) h+=`<div class="row" style="font-size:12.5px;color:#6b7385">Mor ışık çok hızlı salınım ister. Zorlanırsan ⚙ Ayarlar’dan kolay ölçeği seçebilirsin.</div>`;
+    $('#task4').innerHTML=h;
+    const n=$('#nt4'); if(n) n.onclick=()=>this.newTarget();
+  },
+
+  /* ----- döngü ----- */
+  loop(ms){
+    const now=ms/1000, dt=Math.min(0.05, Math.max(0, now-(this.lastNow||now))); this.lastNow=now;
+    if(this.active()){
+      const t=performance.now()/1000;
+      this.measure(t, dt); this.game(t, dt); this.hud(); this.orient(t); this.draw(dt); this.fullUpd();
+    }
+    requestAnimationFrame(x=>this.loop(x));
+  },
+  measure(now, dt){
+    const man=this.manualMode(now);
+    if(man!==this.manShown){ this.manShown=man; $('#man4row').style.display=man?'':'none';
+      if(man && !this.manual && !this.autoToast){ this.autoToast=true; toast('Hareket sensörü verisi gelmiyor: kaydırıcılarla dene.', 2800); } }
+    let f=0, A=0, ok=false;
+    if(man){ f=parseNum($('#fsl4').value); A=parseNum($('#Asl4').value); ok = f>=0.3 && A>=0.1; }
+    else if(this.est.hesapla(now)){ f=this.est.f; A=Math.min(30, this.est.A); ok=true; }
+    if(ok){ const al = man ? 1 : 1-Math.exp(-dt/0.25);
+      this.f = this.ok ? this.f+al*(f-this.f) : f; this.A = this.ok ? this.A+al*(A-this.A) : A; }
+    this.ok=ok;
+  },
+  colorErr(f, b){ const [a,c]=ISIK.bandRange(b,this.s); return Math.abs(f-(a+c)/2)/((c-a)/2); },  // ≤1: bandın içinde
+  game(now, dt){
+    if(this.level<=2) return this.explore(now);
+    if(this.solved || !this.target) return;
+    const t=this.target;
+    this.eB = t.b!=null ? this.colorErr(this.f, t.b) : 0;
+    this.eI = t.A!=null ? Math.abs(ISIK.bright(this.A)-ISIK.bright(t.A))/ISIK.bright(t.A) : 0;
+    this.inC = t.b==null || this.eB<=1; this.inI = t.A==null || this.eI<=this.tolI;
+    const inBand = this.ok && this.inC && this.inI;
+    if(inBand){ this.hold+=dt; this.grace=0; this.holdV.push({f:this.f, A:this.A}); }
+    else if(this.hold>0){ this.grace+=dt; if(this.grace>0.4) this.resetHold(); }
+    if(this.hold>=this.holdNeed) this.finishTarget();
+  },
+  explore(now){
+    if(!this.ok){ this.stab=[]; this.stabStart=Math.max(this.stabStart, now); return; }
+    if(!this.stab.length && now<this.stabStart) return;
+    if(!this.stab.length) this.stabStart=now;
+    this.stab.push({t:now, f:this.f, A:this.A});
+    while(this.stab.length && now-this.stab[0].t>1.5) this.stab.shift();
+    if(now-this.stabStart < 1.5) return;
+    const sp=a=>{ const mn=Math.min(...a), mx=Math.max(...a), me=a.reduce((x,y)=>x+y,0)/a.length; return {me, s:(mx-mn)/Math.max(me,1e-6)}; };
+    const F=sp(this.stab.map(x=>x.f)), Am=sp(this.stab.map(x=>x.A));
+    const L=this.level;
+    const stable = L===1 ? F.s<=0.25 : (F.s<=0.35 && Am.s<=0.35);
+    if(!stable) return;
+    const dup = L===1 ? this.recs.some(r=>Math.abs(r.f-F.me)<0.6) : this.recs.some(r=>Math.abs(r.A-Am.me)<1.2);
+    if(dup){ if(now-this.lastWarn>3){ this.lastWarn=now;
+      toast(L===1 ? 'Bu ritmi zaten kaydettin; daha hızlı ya da daha yavaş salla.' : 'Bu genliği zaten kaydettin; daha dar ya da daha geniş salla.'); } return; }
+    const r={f:F.me, A:Am.me, lvl:L, s:this.s}; this.recs.push(r); this.trials.push(r);
+    this.stab=[]; this.stabStart=now+0.8; this.chime();
+    const n=this.recs.length;
+    toast(`Kayıt ${n}/3: f = ${fmt(r.f,1)} Hz, A = ${fmt(r.A,1)} cm → ${this.desc(r)}`, 2600);
+    if(n===3) setTimeout(()=>this.exploreDone(), 900);
+  },
+  desc(r){ const o=ISIK.of(r.f,this.s);
+    return `${ISIK.name(o.band)}${o.lam?` (λ ≈ ${Math.round(o.lam)} nm)`:''}, parlaklık %${Math.round(ISIK.bright(r.A))}`; },
+  exploreDone(){
+    if(this.recs.length<3) return;
+    const L=this.level, s=this.s;
+    const list=[...this.recs].sort((a,b)=>L===1 ? a.f-b.f : a.A-b.A)
+      .map(r=>`f = ${fmt(r.f,1)} Hz, A = ${fmt(r.A,1)} cm → <b>${this.desc(r)}</b>`).join('<br>');
+    const real=`<br><small>Gerçek görünür ışığın frekansı yaklaşık 4×10¹⁴ Hz (kırmızı) ile 7,5×10¹⁴ Hz (mor) arasındadır, yani saniyede yüz trilyonlarca titreşim. Elin bu kadar hızlı salınamaz; oyun salınım frekansını görünür tayfa eşleyen bir oyun ölçeği kullandı. Yazılan dalga boyları rengin gerçek değerleridir.</small>`;
+    if(L===1){
+      const nb=new Set(this.recs.map(r=>ISIK.bandOf(r.f,s))).size;
+      const more = nb<2 ? '<br>Kayıtların hep aynı renkte kaldı; bir dahaki sefere daha hızlı sallayarak öteki renkleri de gör.' : '';
+      this.result(3, `${list}<br><br>Yavaş salladığında ışık <b>kırmızı</b> oldu; hızlandıkça renk turuncu, sarı, yeşil, mavi ve mora doğru kaydı. Işığın <b>rengini frekansı</b> belirler: görünür ışıkta kırmızının frekansı en küçük, morunki en büyüktür. Frekans büyüdükçe dalga boyu küçülür (λ = c / f).${more}${real}`);
+    } else {
+      const bs=new Set(this.recs.map(r=>ISIK.bandOf(r.f,s)));
+      const fs=this.recs.map(r=>r.f), mn=Math.min(...fs), mx=Math.max(...fs);
+      const cl = bs.size===1 ? `Ritmini neredeyse aynı tuttun (${fmt(mn,1)}–${fmt(mx,1)} Hz), bu yüzden ışığın rengi değişmedi.` :
+        `Ritmin de değişti (${fmt(mn,1)}–${fmt(mx,1)} Hz), bu yüzden renk de biraz kaydı. Bir dahaki sefere ritmini sabit tutmayı dene.`;
+      const so=[...this.recs].sort((a,b)=>a.A-b.A), r0=so[0], r2=so[2];
+      const kat = `Genlik ${fmt(r2.A/r0.A,1)} katına çıkınca parlaklık ${fmt(ISIK.bright(r2.A)/Math.max(0.1,ISIK.bright(r0.A)),1)} katına çıktı.`;
+      this.result(3, `${list}<br><br>Genlik arttıkça ışık <b>parladı</b>. ${cl} Dalganın genliği ışığın <b>şiddetini</b> (parlaklığını, taşıdığı enerjiyi) belirler; rengini ise frekansı. Işık şiddeti genliğin <b>karesiyle</b> orantılıdır: ${kat} (Grafikte “parlaklık – A²” düz bir doğru verir.)${ISIK.bright(r2.A)>=99?'<br><small>6 cm ve üstü genlikte panel en parlak hâlindedir.</small>':''}`);
+    }
+  },
+  finishTarget(){
+    if(!this.holdV.length) return;
+    const hv=this.holdV.slice(Math.floor(this.holdV.length*0.4)), n=hv.length;
+    const mf=hv.reduce((a,v)=>a+v.f,0)/n, mA=hv.reduce((a,v)=>a+v.A,0)/n;
+    const t=this.target, s=this.s;
+    const eB = t.b!=null ? this.colorErr(mf, t.b) : 0;
+    const eI = t.A!=null ? Math.abs(ISIK.bright(mA)-ISIK.bright(t.A))/ISIK.bright(t.A) : 0;
+    this.solved=true; this.chime(); this.trials.push({f:mf, A:mA, lvl:this.level, s});
+    const L=this.level, pct=e=>'%'+fmt(e*100,1), o=ISIK.of(mf,s);
+    const sB = t.b!=null ? (eB<=1 ? ERRB4(eB) : 1) : 3, sI = t.A!=null ? Math.max(1, ERRI4(eI)) : 3;
+    if(L===3){ const [a,c]=ISIK.bandRange(t.b,s);
+      return this.result(sB, `Hedef renk <b>${ISIK.names[t.b]}</b>; senin ışığın ortalama <b>${ISIK.name(o.band)}</b>${o.lam?` (λ ≈ ${Math.round(o.lam)} nm, ν ≈ ${fmt(o.nu/100,2)}×10¹⁴ Hz)`:''}, salınım ${fmt(mf,2)} Hz.<br><small>Oyun ölçeğinde ${ISIK.names[t.b]} ışık için ${fmt(a,1)}–${fmt(c,1)} Hz arasında sallamak gerekir. Yıldızlar, bu aralığın ortasına ne kadar yakın kaldığına göre verilir. Daha hızlı salınım = daha büyük frekans = tayfta mora doğru.</small>`); }
+    if(L===4) return this.result(sI, `Hedef parlaklık <b>%${this.tI()}</b>, senin ışığın ortalama <b>%${Math.round(ISIK.bright(mA))}</b> (genlik ${fmt(mA,1)} cm). Hata: ${pct(eI)}<br><small>Gerekli genlik: A = 6 cm × √(${this.tI()}/100) ≈ ${fmt(t.A,1)} cm. Genlik, salınımın denge noktasından en uç noktaya uzaklığıdır (iki uç arası 2A). Parlaklık genliğin karesiyle arttığı için genliği 2 katına çıkarmak parlaklığı 4 katına çıkarır.</small>`);
+    this.result(Math.min(sB,sI), `Gizemli ışık: <b>${ISIK.names[t.b]}, parlaklık %${this.tI()}</b> (salınım ${fmt(ISIK.bandCenter(t.b,s),1)} Hz civarı, genlik ${fmt(t.A,1)} cm).<br>Senin ışığın: <b>${ISIK.name(o.band)}, parlaklık %${Math.round(ISIK.bright(mA))}</b> (${fmt(mf,1)} Hz, ${fmt(mA,1)} cm).<br><small>Rengi ritmin (frekans), parlaklığı salınımının genişliği (genlik) belirledi. İkisi birbirinden bağımsızdır: parlak kırmızı da olur, sönük mavi de.</small>`);
+  },
+  result(stars, html){
+    const L=this.level; Store.setStars(4, L, stars); this.buildChips();
+    const st=[1,2,3].map(i=>`<span class="${i<=stars?'':'off'}">★</span>`).join('');
+    const pass=stars>0, last=L===5;
+    if(this.full){ this.full=false; $('#full4').classList.remove('show'); }
+    $('#resIn4').innerHTML=`<h3>${pass?'Tebrikler!':'Biraz daha yaklaş!'}</h3><div class="stars">${st}</div><p>${html}</p>
+      <div class="btns"><button class="btn ghost" id="rAgain4">Tekrar dene</button>
+      ${pass&&!last?'<button class="btn" id="rNext4">Sonraki seviye ›</button>':''}
+      ${pass&&last?'<button class="btn" id="rMap4">Haritaya dön</button>':''}</div>`;
+    $('#resSheet4').classList.add('show');
+    const close=()=>$('#resSheet4').classList.remove('show');
+    $('#rAgain4').onclick=()=>{ close(); L<=2 ? this.setLevel(L) : this.newTarget(); };
+    if($('#rNext4')) $('#rNext4').onclick=()=>{ close(); this.setLevel(L+1); };
+    if($('#rMap4')) $('#rMap4').onclick=()=>{ close(); show('map'); };
+  },
+  cur(){ return ISIK.of(this.f, this.s); },
+  hud(){
+    const ok=this.ok, o=this.cur();
+    $('#fv4').textContent = ok ? fmt(this.f,1)+' Hz' : '–';
+    $('#Av4').textContent = ok ? fmt(this.A,1)+' cm' : '–';
+    $('#rv4').textContent = ok ? ISIK.name(o.band) : '–';
+    $('#pv4').textContent = ok ? '%'+Math.round(ISIK.bright(this.A)) : '–';
+  },
+  orient(now){
+    const o=$('#orient4'); let txt, bad=false;
+    if(this.manualMode(now)) txt = this.manual ? '🎚 kaydırıcı modu' : '📱 sensör yok · kaydırıcı modu';
+    else if(!this.hasSensor(now)) txt='📱 sensör bekleniyor';
+    else if(this.ok) txt='📳 salınım algılandı ✓';
+    else { txt='📳 sağa-sola salla'; bad=true; }
+    if(o.textContent!==txt) o.textContent=txt;
+    o.classList.toggle('bad', bad);
+  },
+  /* tam ekran ışık katmanı */
+  fullUpd(){
+    if(!this.full) return;
+    const o=this.cur(), el=$('#full4');
+    el.style.background = this.ok && o.lam ? ISIK.css(o.lam, ISIK.glow(this.A)) : '#000';
+    const tx = !this.ok ? 'salla…' : o.lam ? `${ISIK.name(o.band)} · %${Math.round(ISIK.bright(this.A))}` : `${ISIK.name(o.band)}: göz göremez`;
+    const ft=$('#full4t'); if(ft.textContent!==tx) ft.textContent=tx;
+  },
+
+  /* ----- çizim ----- */
+  rr(c,x,y,w,h,r){ c.beginPath(); c.moveTo(x+r,y); c.arcTo(x+w,y,x+w,y+h,r); c.arcTo(x+w,y+h,x,y+h,r); c.arcTo(x,y+h,x,y,r); c.arcTo(x,y,x+w,y,r); c.closePath(); },
+  hint(){
+    const t=this.target, L=this.level;
+    if(L<=2){
+      if(!this.ok) return {s:this.manualMode(performance.now()/1000)?'Kaydırıcılarla f ve A seç':'Telefonu sağa-sola salla', c:'#4a5366'};
+      return {s:L===1?'Ritmini 2 saniye düzenli tut…':'Genliği 2 saniye sabit tut…', c:'#16723a'};
+    }
+    if(this.solved) return {s:'Hedefe ulaştın ✓', c:'#16723a'};
+    if(!this.ok) return {s:'Salla ve ışığı hedefe getir', c:'#4a5366'};
+    const p=[];
+    if(t.b!=null && !this.inC){ const [a]=ISIK.bandRange(t.b,this.s);
+      p.push(this.f<a ? '⏩ daha hızlı salla (renk mora doğru kaymalı)' : '⏪ daha yavaş salla (renk kırmızıya doğru kaymalı)'); }
+    if(t.A!=null && !this.inI) p.push(this.A<t.A ? '↔ daha geniş salla (daha parlak)' : '→← daha dar salla (daha sönük)');
+    return p.length ? {s:p.join(' · '), c:'#b3261e'} : {s:'Hedefte! Böyle devam ✓', c:'#16723a'};
+  },
+  lamp(c, x, y, w, h, lam, A, on, label, dash){
+    c.fillStyle='#05070b'; this.rr(c, x, y, w, h, 10); c.fill();
+    const ix=x+8, iy=y+8, iw=w-16, ih=h-34;
+    if(on && lam){
+      const k=ISIK.glow(A);
+      c.save(); c.shadowColor=ISIK.css(lam, 1, 0.9*k); c.shadowBlur=30*k;
+      c.fillStyle=ISIK.css(lam, k); this.rr(c, ix, iy, iw, ih, 6); c.fill(); c.restore();
+    } else { c.fillStyle='#0d1118'; this.rr(c, ix, iy, iw, ih, 6); c.fill(); }
+    if(dash){ c.strokeStyle='rgba(255,255,255,.55)'; c.setLineDash([5,4]); c.lineWidth=1.5; this.rr(c, ix-3, iy-3, iw+6, ih+6, 8); c.stroke(); c.setLineDash([]); c.lineWidth=1; }
+    c.fillStyle='#e8ecf4'; c.font='bold 12px system-ui'; c.textAlign='center'; c.textBaseline='middle';
+    c.fillText(label, x+w/2, y+h-13);
+  },
+  draw(dt){
+    const c=this.ctx, W=this.W, H=this.Hpx; if(!W || H<120) return;
+    c.setTransform(this.dpr,0,0,this.dpr,0,0); c.clearRect(0,0,W,H);
+    const gr=c.createLinearGradient(0,0,0,H); gr.addColorStop(0,'#eef1f7'); gr.addColorStop(1,'#ffffff'); c.fillStyle=gr; c.fillRect(0,0,W,H);
+    const ok=this.ok, s=this.s, o=this.cur(), L=this.level, t=this.target;
+    const topH=Math.max(190, Math.min(250, H*0.46)), lw=Math.max(150, W-146);
+    this.ph += 2*Math.PI*0.5*dt;
+
+    // --- ışık paneli (ekranda ışıyan bölge) ---
+    const py=32, ph=topH-py-6;
+    const curLbl = !ok ? 'ışık yok' : o.lam ? `${ISIK.name(o.band)} · ${Math.round(o.lam)} nm` : `${ISIK.name(o.band)} (görünmez)`;
+    if(L===5 && t){
+      const hw=(lw-14)/2, tl=(ISIK.lams[t.b]+ISIK.lams[t.b+1])/2;
+      this.lamp(c, 8, py, hw, ph, tl, t.A, true, 'hedef lamba', true);
+      this.lamp(c, 8+hw+6, py, hw, ph, o.lam, this.A, ok, ok?'senin ışığın':'ışık yok');
+    } else this.lamp(c, 8, py, lw-8, ph, o.lam, this.A, ok, curLbl);
+
+    // --- ipucu ---
+    let y=topH+6; const hn=this.hint();
+    c.font='bold 14px system-ui'; c.fillStyle=hn.c; c.textAlign='center'; c.textBaseline='top';
+    let hs=hn.s; while(c.measureText(hs).width>W-16 && hs.length>10) hs=hs.slice(0,-2); if(hs!==hn.s) hs+='…';
+    c.fillText(hs, W/2, y); y+=24;
+    const bx=12, bw=W-24;
+
+    // --- kayıtlar / hedef göstergeleri ---
+    if(L<=2){
+      for(let i=0;i<3;i++){ const r=this.recs[i], cx=bx+bw*(i+0.5)/3, ro=r?ISIK.of(r.f,s):null;
+        c.fillStyle = r ? (ro.lam ? ISIK.css(ro.lam, Math.max(.35,ISIK.glow(r.A))) : '#333') : '#e3e7ef';
+        c.beginPath(); c.arc(cx-40, y+9, 9, 0, 7); c.fill();
+        c.fillStyle=r?'#fff':'#8a93a6'; c.font='bold 11px system-ui'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(i+1, cx-40, y+9);
+        c.fillStyle='#1d2433'; c.font='12px system-ui'; c.textAlign='left';
+        c.fillText(r ? (L===1?ISIK.name(ro.band):`%${Math.round(ISIK.bright(r.A))}`) : '—', cx-27, y+9); }
+      const prog = this.stab.length ? Math.min(1,(performance.now()/1000-this.stabStart)/1.5) : 0;
+      c.fillStyle='#e3e7ef'; c.fillRect(bx, y+24, bw, 5); c.fillStyle='#14b04b'; c.fillRect(bx, y+24, bw*prog, 5);
+    } else if(t){
+      if(L===4){                                   // parlaklık göstergesi
+        const gy=y+12, X=v=>bx+Math.min(1,Math.max(0,v/100))*bw, tb=ISIK.bright(t.A);
+        c.fillStyle='#4a5366'; c.font='11px system-ui'; c.textAlign='left'; c.textBaseline='bottom'; c.fillText('parlaklık', bx, gy-3);
+        const g2=c.createLinearGradient(bx,0,bx+bw,0); g2.addColorStop(0,'#1a1a1a'); g2.addColorStop(1,'#fff6c8');
+        c.fillStyle=g2; c.fillRect(bx, gy, bw, 8);
+        c.fillStyle='rgba(20,176,75,.45)'; c.fillRect(X(tb*(1-this.tolI)), gy-2, X(tb*(1+this.tolI))-X(tb*(1-this.tolI)), 12);
+        c.fillStyle='#14b04b'; c.fillRect(X(tb)-1, gy-4, 2, 16);
+        if(ok){ const vx=X(ISIK.bright(this.A)); c.fillStyle='#d23a2f'; c.beginPath(); c.moveTo(vx,gy+9); c.lineTo(vx-6,gy+18); c.lineTo(vx+6,gy+18); c.fill(); }
+        c.fillStyle='#6b7385'; c.textBaseline='bottom'; c.textAlign='right'; c.fillText('%100', bx+bw, gy-3);
+      }
+      if(L===5){ const hw=(bw-14)/2, cl=e=>Math.max(0,1-e);
+        [['renk eşleşmesi', this.inC, cl(this.eB/2)],['parlaklık eşleşmesi', this.inI, cl(this.eI/(2*this.tolI))]].forEach(([lab,inn,v],i)=>{ const xx=bx+i*(hw+14);
+          c.fillStyle='#4a5366'; c.font='11px system-ui'; c.textAlign='left'; c.textBaseline='bottom'; c.fillText(lab, xx, y+9);
+          c.fillStyle='#e3e7ef'; c.fillRect(xx, y+12, hw, 8);
+          c.fillStyle = inn ? '#14b04b' : '#e3a008'; if(ok && !this.solved) c.fillRect(xx, y+12, hw*v, 8);
+          c.fillStyle='rgba(20,176,75,.5)'; c.fillRect(xx+hw*0.5-1, y+9, 2, 14); }); }
+      if(L===3){ c.fillStyle='#4a5366'; c.font='11px system-ui'; c.textAlign='center'; c.textBaseline='middle';
+        c.fillText('Hedef bandı aşağıdaki tayf şeridinde yeşil çerçeveyle gösteriliyor', W/2, y+12); }
+      const p=Math.min(1, this.hold/this.holdNeed);
+      c.fillStyle='#e3e7ef'; c.fillRect(bx, y+28, bw, 6); c.fillStyle='#e3a008'; c.fillRect(bx, y+28, bw*(this.solved?1:p), 6);
+      c.fillStyle='#4a5366'; c.font='10.5px system-ui'; c.textAlign='right'; c.textBaseline='top';
+      c.fillText(`hedefte kal: ${fmt(this.solved?this.holdNeed:this.hold,1)} / ${fmt(this.holdNeed,1)} s`, bx+bw, y+36);
+    }
+    y += 54;
+
+    // --- tayf şeridi (salınım frekansı ekseni) ---
+    const fmax=8*s, sxf=f=>bx+Math.min(1,Math.max(0,f/fmax))*bw, sy0=y+12, sh=16, e=ISIK.edges.map(v=>v*s);
+    c.fillStyle='#4a5366'; c.font='11px system-ui'; c.textAlign='left'; c.textBaseline='bottom';
+    c.fillText('yavaş ← salınım frekansı → hızlı', bx, sy0-2);
+    c.textAlign='right'; c.fillText('ışığın tayfı (oyun ölçeği)', bx+bw, sy0-2);
+    c.fillStyle='#2b2f38'; c.fillRect(bx, sy0, sxf(e[0])-bx, sh);
+    c.fillStyle='#3a2f4a'; c.fillRect(sxf(e[6]), sy0, bx+bw-sxf(e[6]), sh);
+    for(let xx=Math.floor(sxf(e[0])); xx<Math.ceil(sxf(e[6])); xx++){
+      const f=(xx-bx)/bw*fmax, oo=ISIK.of(f+1e-6, s); if(!oo.lam) continue;
+      c.fillStyle=ISIK.css(oo.lam); c.fillRect(xx, sy0, 1.5, sh); }
+    c.fillStyle='rgba(255,255,255,.8)'; c.font='9.5px system-ui'; c.textAlign='center'; c.textBaseline='middle';
+    c.fillText('kızılötesi', (bx+sxf(e[0]))/2, sy0+sh/2);
+    if(bx+bw-sxf(e[6])>40) c.fillText('morötesi', (sxf(e[6])+bx+bw)/2, sy0+sh/2);
+    if(L===3 && t){ const [a,b]=ISIK.bandRange(t.b,s);
+      c.strokeStyle='#14b04b'; c.lineWidth=3; c.strokeRect(sxf(a)-1, sy0-3, sxf(b)-sxf(a)+2, sh+6); c.lineWidth=1; }
+    c.fillStyle='#6b7385'; c.font='10px system-ui'; c.textBaseline='top'; c.textAlign='center';
+    for(let f=0; f<=fmax+1e-9; f+=1){ const xx=sxf(f); c.fillRect(xx, sy0+sh, 1, 3); c.fillText(fmt(f,0), xx, sy0+sh+4); }
+    c.textAlign='right'; c.fillText('Hz', bx+bw, sy0+sh+14);
+    if(ok){ const vx=sxf(this.f); c.fillStyle='#1d2433'; c.beginPath(); c.moveTo(vx, sy0-1); c.lineTo(vx-6, sy0-9); c.lineTo(vx+6, sy0-9); c.fill();
+      c.fillRect(vx-1, sy0, 2, sh); }
+    y = sy0+sh+30;
+
+    // --- ışık dalgası (elektrik alanı) ---
+    const oy=y, oh=H-oy-20, ox=8, ow=W-16; if(oh>=60){
+      c.fillStyle='#0b0f18'; this.rr(c, ox, oy, ow, oh, 10); c.fill();
+      const mid=oy+oh/2, amax=oh/2-16;
+      c.strokeStyle='rgba(255,255,255,.18)'; c.beginPath(); c.moveTo(ox+6,mid); c.lineTo(ox+ow-6,mid); c.stroke();
+      c.fillStyle='rgba(220,228,240,.85)'; c.font='10.5px system-ui'; c.textAlign='left'; c.textBaseline='top';
+      c.fillText('Işık dalgası (elektrik alanı)', ox+8, oy+5);
+      c.textAlign='right'; c.fillText('dalga boyları ölçekli büyütüldü', ox+ow-8, oy+5);
+      const px700=(ow-16)/3.2;                         // 700 nm ekranda bu kadar piksel
+      const wave=(lam, A, col, dash)=>{
+        const amp=Math.min(1, Math.max(0,A)/ISIK.AMAX)*amax, wl=px700*lam/700;
+        c.strokeStyle=col; c.lineWidth=2.2; c.setLineDash(dash||[]);
+        c.beginPath(); for(let xx=0; xx<=ow-16; xx+=1.5){ const yy=mid-amp*Math.sin(2*Math.PI*xx/wl - this.ph*2*Math.PI);
+          xx?c.lineTo(ox+8+xx,yy):c.moveTo(ox+8+xx,yy); } c.stroke(); c.setLineDash([]); c.lineWidth=1; };
+      if(L>=3 && t){
+        const tl = t.b!=null ? (ISIK.lams[t.b]+ISIK.lams[t.b+1])/2 : (ok&&o.lam?o.lam:560);
+        wave(tl, t.A!=null?t.A:(ok?this.A:3), 'rgba(255,255,255,.55)', [6,5]); }
+      if(ok && o.lam){
+        wave(o.lam, this.A, ISIK.css(o.lam));
+        // dalga boyu oku
+        const wl=px700*o.lam/700, x0=ox+8+((this.ph%1)*wl+wl/4)%wl, ay=oy+oh-26;
+        if(x0+wl<ox+ow-8){ c.strokeStyle='#cfd6e4'; c.fillStyle='#cfd6e4'; c.beginPath(); c.moveTo(x0,ay); c.lineTo(x0+wl,ay); c.stroke();
+          [[x0,1],[x0+wl,-1]].forEach(([xx,d])=>{ c.beginPath(); c.moveTo(xx,ay); c.lineTo(xx+6*d,ay-3); c.lineTo(xx+6*d,ay+3); c.fill(); });
+          c.font='10.5px system-ui'; c.textAlign='center'; c.textBaseline='bottom'; c.fillText(`λ ≈ ${Math.round(o.lam)} nm · ν ≈ ${fmt(o.nu/100,2)}×10¹⁴ Hz`, Math.min(ox+ow-90, Math.max(ox+90, x0+wl/2)), ay-3); }
+      } else if(ok){ c.fillStyle='#cfd6e4'; c.font='12px system-ui'; c.textAlign='center'; c.textBaseline='middle';
+        c.fillText(o.band<0 ? 'kızılötesi: dalga var ama gözümüz göremez' : 'morötesi: dalga var ama gözümüz göremez', W/2, mid); }
+      c.font='10.5px system-ui'; c.textAlign='left'; c.textBaseline='bottom';
+      c.fillStyle='rgba(220,228,240,.85)'; c.fillText('— senin ışığın', ox+8, oy+oh-4);
+      if(L>=3){ c.fillStyle='rgba(255,255,255,.6)'; c.fillText('- - hedef', ox+98, oy+oh-4); }
+    }
+    c.fillStyle='#4a5366'; c.font='10.5px system-ui'; c.textAlign='center'; c.textBaseline='bottom';
+    c.fillText(s===1 ? 'Oyun ölçeği: 2 Hz → kırmızı, 4 Hz → turuncu · parlaklık = (A/6 cm)²' : 'Kolay ölçek: 1,4 Hz → kırmızı, 2,8 Hz → turuncu, 4,5 Hz → mor · parlaklık = (A/6 cm)²', W/2, H-3);
+  },
+
+  /* ----- grafik + tablo ----- */
+  renderTable(){
+    $('#tbody4').innerHTML=this.trials.map((r,i)=>{ const o=ISIK.of(r.f,r.s||this.s);
+      return `<tr><td>${i+1}</td><td>${fmt(r.f,2)}</td><td>${fmt(r.A,1)}</td><td>${ISIK.name(o.band)}</td><td>${o.lam?Math.round(o.lam):'–'}</td><td>%${Math.round(ISIK.bright(r.A))}</td><td>${r.lvl}</td></tr>`; }).join('')
+      || '<tr><td colspan="7" style="text-align:center;color:#888">Henüz ölçüm yok</td></tr>';
+  },
+  drawGraph(){
+    const cv=$('#gcv4'), r=cv.getBoundingClientRect(), d=this.dpr; if(!r.width) return; cv.width=r.width*d; cv.height=r.height*d;
+    const c=cv.getContext('2d'); c.setTransform(d,0,0,d,0,0); const W=r.width,H=r.height; c.clearRect(0,0,W,H);
+    const m=this.gmode, s=this.s, nf=m==='nf', a2=m==='pA2';
+    const pts=this.trials.filter(p=>(p.s||s)===s).map(p=>{ const o=ISIK.of(p.f,s); return {x:nf?p.f:(a2?p.A*p.A:p.A), y:nf?o.nu:ISIK.bright(p.A), lvl:p.lvl, lam:o.lam}; }).filter(p=>p.y!=null);
+    const xmax = nf ? 8*s : a2 ? Math.max(40, ...pts.map(p=>p.x))*1.05 : Math.max(8, ...pts.map(p=>p.x))*1.05;
+    const ymin = nf ? 350 : 0, ymax = nf ? 820 : 105;
+    const Lm=46,R=10,T=12,B=34,pw=W-Lm-R,ph=H-T-B, sx=x=>Lm+Math.min(x,xmax)/xmax*pw, sy=y=>T+ph-(Math.min(Math.max(y,ymin),ymax)-ymin)/(ymax-ymin)*ph;
+    c.font='11px system-ui'; c.fillStyle='#556';
+    const xs=G.niceStep(xmax/6), ys=nf?100:20;
+    if(nf){ const e=ISIK.edges.map(v=>v*s);       // görünür bölge arka planı
+      for(let i=0;i<6;i++){ const lm=(ISIK.lams[i]+ISIK.lams[i+1])/2; c.fillStyle=ISIK.css(lm,1,0.13); c.fillRect(sx(e[i]),T,sx(e[i+1])-sx(e[i]),ph); } c.fillStyle='#556'; }
+    c.textAlign='center'; c.textBaseline='top';
+    for(let x=0;x<=xmax+1e-9;x+=xs){ c.strokeStyle='#eef'; c.beginPath(); c.moveTo(sx(x),T); c.lineTo(sx(x),T+ph); c.stroke(); c.fillText(fmt(x,xs<1?1:0),sx(x),T+ph+4); }
+    c.textAlign='right'; c.textBaseline='middle';
+    for(let y=Math.ceil(ymin/ys)*ys;y<=ymax;y+=ys){ c.strokeStyle='#eef'; c.beginPath(); c.moveTo(Lm,sy(y)); c.lineTo(Lm+pw,sy(y)); c.stroke(); c.fillText(fmt(y,0),Lm-5,sy(y)); }
+    c.strokeStyle='#556'; c.strokeRect(Lm,T,pw,ph);
+    c.textAlign='center'; c.textBaseline='bottom'; c.fillText(nf?'salınım frekansı f (Hz)':a2?'genliğin karesi A² (cm²)':'salınım genliği A (cm)',Lm+pw/2,H-1);
+    c.save(); c.translate(11,T+ph/2); c.rotate(-Math.PI/2); c.textBaseline='middle'; c.fillText(nf?'ışığın frekansı (×10¹² Hz)':'parlaklık (%)',0,0); c.restore();
+    // oyun ölçeği eğrisi
+    c.strokeStyle='#3f6fb5'; c.lineWidth=2; c.beginPath(); let st=false;
+    for(let i=0;i<=200;i++){ const x=xmax*i/200; let y;
+      if(nf){ const o=ISIK.of(x,s); if(!o.nu){ st=false; continue; } y=o.nu; }
+      else y = a2 ? ISIK.bright(Math.sqrt(x)) : ISIK.bright(x);
+      st ? c.lineTo(sx(x),sy(y)) : c.moveTo(sx(x),sy(y)); st=true; }
+    c.stroke(); c.lineWidth=1;
+    c.fillStyle='#3f6fb5'; c.textAlign='left'; c.textBaseline='top'; c.font='12px system-ui';
+    c.fillText(nf?'görünür tayf: kırmızı → mor (oyun ölçeği)':a2?'parlaklık ∝ A²: doğru':'parlaklık = (A/6)² × %100', Lm+6, T+4);
+    pts.forEach(p=>{ c.fillStyle=LEVEL_COLORS[p.lvl-1]; c.beginPath(); c.arc(sx(p.x),sy(p.y),4.5,0,7); c.fill(); });
+    if(!pts.length){ c.fillStyle='#999'; c.textAlign='center'; c.textBaseline='middle'; c.fillText('Kayıt yaptıkça noktalar burada belirecek', Lm+pw/2, T+ph/2); }
+  }
+};
+
 G.init();
 G2.init();
+G3.init();
+G4.init();
 </script>
 </body>
 </html>
