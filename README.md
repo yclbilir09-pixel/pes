@@ -2276,7 +2276,7 @@ G3.init();
 const LEVELS5 = [
   {t:'Keşif: çembersel hareket ve çizgisel hız', d:g=>`Telefonu avucunda sıkıca tut, kolunu dirsekten bükmeden ${g.plane==='h'?'<b>yere paralel (yatay)</b>':'<b>düşey</b>'} düzlemde döndür; ekrandaki nokta senin telefonun. Yavaş, orta ve hızlı <b>3 farklı ritim</b> dene. Her ritmi yaklaşık <b>2 saniye düzenli</b> sürdür, oyun kendisi kaydeder. Kolunun uzunluğunu (omuzdan telefonun ortasına) aşağıya <b>r</b> olarak yaz.`},
   {t:'Keşif: merkezcil ivme', d:g=>`Hızın büyüklüğü sabit kalsa bile yönü her an değişiyor; öyleyse bir ivme var! Kolunu <b>3 farklı hızda</b> döndür ve merkeze doğru olan <b>mor ivme okunu</b> izle. Açısal hız 2 katına çıkınca ivme kaç katına çıkıyor? Her hızı yaklaşık <b>2 saniye</b> düzenli koru.`},
-  {t:'Hedef hız ya da ivme', d:g=>`Hedefteki çizgisel hızı ya da merkezcil ivmeyi tutturacak kadar hızlı döndür ve <b>${fmt(g.holdNeed,g.holdNeed%1?1:0)} saniye</b> koru. Gereken açısal hızı önce hesapla: v = ω·r, a = ω²·r.`},
+  {t:'Hedef çizgisel hız', d:g=>`Hedefteki çizgisel hızı tutturacak kadar hızlı döndür ve <b>${fmt(g.holdNeed,g.holdNeed%1?1:0)} saniye</b> koru. Önce gereken açısal hızı ve periyodu hesapla: ω = v / r, T = 2π / ω.`},
   {t:'Harmonik hareket: izdüşüm', d:g=>`Çemberin altındaki çizgide noktanın <b>gölgesi</b> (izdüşümü) hareket edecek. Önce gölgenin nasıl hareket edeceğini <b>tahmin et</b>. Sonra kolunu hep aynı yönde, düzenli döndürerek <b>3 tam tur</b> at ve gölgeyi izle.`},
   {t:'Harmonik hareket: hız ve ivme tahmini', d:g=>`Gölgenin hızı ve ivmesi nerede en büyük, nerede sıfır? Önce <b>tahmin et</b>. Sonra kolunu düzenli döndür; oyun açısal hızını ölçecek ve gölgenin <b>en büyük hızını</b> ve <b>en büyük ivmesini</b> tahmin etmeni isteyecek. Sonunda tahminlerini gerçek değerlerle karşılaştıracaksın.`},
 ];
@@ -2407,9 +2407,10 @@ const G5 = {
   newTarget(){
     const pick=a=>a[Math.floor(Math.random()*a.length)], r=this.r, wmax=2*Math.PI*Math.min(this.fLim,1.3);
     const cand=[];
-    [1.5,2,2.5,3,3.5,4,4.5].forEach(v=>{ const w=v/r; if(w>=2.5 && w<=wmax) cand.push({k:'v', val:v}); });
-    [8,10,12,15,18,20,25,30].forEach(a=>{ const w=Math.sqrt(a/r); if(w>=2.5 && w<=wmax) cand.push({k:'a', val:a}); });
-    if(!cand.length) cand.push({k:'v', val:Math.round(3.5*r*10)/10});
+    // Yalnız çizgisel hız hedefi; periyot 2–5 s olacak şekilde, kol uzunluğuna göre (her r için aynı zorluk)
+    const vLo=2*Math.PI*r/5, vHi=2*Math.PI*r/2;
+    for(let k=Math.ceil(vLo*10-1e-9); k<=Math.floor(vHi*10+1e-9); k++){ const v=k/10, w=v/r; if(w<=wmax) cand.push({k:'v', val:v}); }
+    if(!cand.length) cand.push({k:'v', val:Math.max(0.1, Math.round(2*Math.PI*r/3*10)/10)});
     const old=this.target;
     for(let i=0;i<12;i++){ this.target=pick(cand); if(!old || old.k!==this.target.k || old.val!==this.target.val) break; }
     this.solved=false; this.resetHold(); this.renderTask();
