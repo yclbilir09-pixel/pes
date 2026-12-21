@@ -7,8 +7,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>PES v4 – Physics Education Simulation</title>
-<meta name="claude:search" content="Telefon için fizik eğitim oyunu: açılış ekranı, beş oyunluk seviye haritası, serbest düşme ve eğik düzlemde kayan cisim deneyleri. Sürüm 2: eğik düzlem oyunu telefon masada düzken yatay düzlemle başlar; telefonun kısa kenarı kaldırıldıkça düzlem eğilir, sürtünmesiz yüzeyde cisim a = g·sinθ ile kayar, sürtünmeli yüzeyde kayma açısından μ = tanθ bulunur. Öğrenci topu ekranda bir yüksekliğe sürükleyip bırakır; düşme süresi, çarpma hızı, stroboskop izi ve h–t grafikleri görünür. Ekran yüksekliği metre olarak ölçeklenir, beş zorluk seviyesi vardır. Sürüm 3: ses dalgaları oyunu eklendi; telefon sağa-sola sallanınca ivmeölçerden salınım frekansı ve genliği ölçülür, hoparlörden frekansı ve şiddeti buna göre değişen ses çalar, osiloskopta dalga görünür. Sürüm 4: ışığın dalga karakteri oyunu eklendi; telefon sallanınca salınım frekansı ekrandaki ışık panelinin rengini (kırmızıdan mora), genliği parlaklığını belirler; tayf şeridi, dalga boyu ve ışık frekansı gösterilir.">
+<title>PES v5 – Physics Education Simulation</title>
+<meta name="claude:search" content="Telefon için fizik eğitim oyunu: açılış ekranı, beş oyunluk seviye haritası, serbest düşme ve eğik düzlemde kayan cisim deneyleri. Sürüm 2: eğik düzlem oyunu telefon masada düzken yatay düzlemle başlar; telefonun kısa kenarı kaldırıldıkça düzlem eğilir, sürtünmesiz yüzeyde cisim a = g·sinθ ile kayar, sürtünmeli yüzeyde kayma açısından μ = tanθ bulunur. Öğrenci topu ekranda bir yüksekliğe sürükleyip bırakır; düşme süresi, çarpma hızı, stroboskop izi ve h–t grafikleri görünür. Ekran yüksekliği metre olarak ölçeklenir, beş zorluk seviyesi vardır. Sürüm 3: ses dalgaları oyunu eklendi; telefon sağa-sola sallanınca ivmeölçerden salınım frekansı ve genliği ölçülür, hoparlörden frekansı ve şiddeti buna göre değişen ses çalar, osiloskopta dalga görünür. Sürüm 4: ışığın dalga karakteri oyunu eklendi; telefon sallanınca salınım frekansı ekrandaki ışık panelinin rengini (kırmızıdan mora), genliği parlaklığını belirler; tayf şeridi, dalga boyu ve ışık frekansı gösterilir. Sürüm 5: çembersel hareket oyunu eklendi; öğrenci telefonu elinde tutup kolunu yatay ya da düşey düzlemde döndürür, jiroskop açısal hızı ölçer, çizgisel hız v = ω·r ve merkezcil ivme a = ω²·r gösterilir; son seviyelerde dönen noktanın gölgesiyle basit harmonik hareketin çembersel hareketin izdüşümü olduğu, hız ve ivmenin en büyük değerleri tahminle keşfedilir.">
 <style>
 :root{
   --blue:#3f6fb5; --blue-d:#2c5290; --ink:#1d2433; --muted:#6b7385; --bg:#f6f7fb; --card:#fff;
@@ -123,6 +123,16 @@ th:first-child,td:first-child{text-align:left}
 .full4{position:absolute;inset:0;z-index:15;display:none;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;padding:0 0 calc(24px + env(safe-area-inset-bottom));background:#000;transition:background .08s linear}
 .full4.show{display:flex}
 #full4t{color:#fff;font-weight:700;font-size:15px;background:rgba(0,0,0,.45);padding:6px 12px;border-radius:20px}
+.qz{margin:8px 0 12px}
+.qz .qt{font-weight:700;font-size:14.5px;margin-bottom:4px;line-height:1.35}
+.qz button.opt{display:block;width:100%;text-align:left;background:#f1f4fa;border:2px solid transparent;border-radius:10px;padding:9px 11px;margin:5px 0;font-size:14px;color:var(--ink)}
+.qz button.opt.on{border-color:var(--blue);background:#e6eefb;font-weight:700}
+.qnum label{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+.qnum input{width:96px;padding:7px 8px;border:1px solid var(--line);border-radius:8px;font-size:16px}
+.safe5 ul{text-align:left;font-size:14px;line-height:1.45;margin:0;padding-left:20px;max-width:340px}
+.cmp5{width:100%;border-collapse:collapse;font-size:13.5px;margin:8px 0}
+.cmp5 td,.cmp5 th{padding:5px 4px;border-bottom:1px solid var(--line);text-align:right}
+.cmp5 td:first-child,.cmp5 th:first-child{text-align:left}
 </style>
 </head>
 <body>
@@ -130,7 +140,7 @@ th:first-child,td:first-child{text-align:left}
 
 <!-- ================= 1) AÇILIŞ EKRANI ================= -->
 <section id="splash" class="screen active">
-  <div class="titlebar">Physics Education Simulation <span style="color:#3f6fb5">v4</span></div>
+  <div class="titlebar">Physics Education Simulation <span style="color:#3f6fb5">v5</span></div>
   <div class="stage" id="splashStage">
     <div class="q">Kedi nasıl dört ayak üstüne düşer?</div>
     <div class="k">Fizik yasaları doğayı anlamak için bir kılavuzdur.</div>
@@ -387,6 +397,77 @@ th:first-child,td:first-child{text-align:left}
   </div></div>
 </section>
 
+<!-- ================= 7) OYUN 5: ÇEMBERSEL VE HARMONİK HAREKET ================= -->
+<section id="game5" class="screen">
+  <div class="top">
+    <button class="back" id="g5Back" aria-label="Geri">‹</button>
+    <div class="gtitle">Oyun 5 · Çembersel ve harmonik hareket</div>
+    <div class="chips" id="chips5"></div>
+  </div>
+  <div id="task5" class="task"></div>
+  <div id="stageWrap5" class="stagew">
+    <canvas id="cv5" class="cvs"></canvas>
+    <div id="orient5" class="orient">📱 sensör bekleniyor</div>
+    <div class="hud">
+      <div class="hbox"><div class="k">açısal hız ω</div><div class="v" id="wv5">–</div></div>
+      <div class="hbox"><div class="k">periyot T</div><div class="v" id="Tv5">–</div></div>
+      <div class="hbox t" id="vb5"><div class="k">çizgisel hız v</div><div class="v" id="vv5">–</div></div>
+      <div class="hbox t" id="ab5"><div class="k">merkezcil ivme a</div><div class="v" id="av5">–</div></div>
+    </div>
+    <div id="safe5" class="flat safe5">
+      <div style="font-size:46px">🔄📱</div>
+      <div><b>Önce güvenlik</b></div>
+      <ul>
+        <li>Telefonu avucunda <b>sıkıca</b> tut; kılıfında bilek kayışı varsa tak.</li>
+        <li>Çevrende kol boyundan yakın kimse ve eşya olmasın.</li>
+        <li>Kolunu dirsekten bükme, <b>düz</b> tut. Omzun dönme merkezi, kolun yarıçap r olur.</li>
+        <li>Saniyede <b>en fazla 1–1,5 tur</b> döndür. Daha hızlısı telefonu elinden kaydırabilir.</li>
+        <li>Tam tur atmak zorunda değilsin: ölçüm anlıktır, kolunun bir yay çizmesi de yeter (Seviye 4–5’te tam tur gerekir).</li>
+      </ul>
+      <button class="btn" id="safeOk5">Anladım, başla</button>
+      <button class="btn ghost" id="safeMan5">Sensörsüz devam et (kaydırıcı)</button>
+    </div>
+  </div>
+  <div class="ctrl">
+    <div id="man5row" style="display:none">
+      <div class="r1"><span style="width:20px"><b>ω</b></span><input type="range" id="wsl5" min="0" max="10" step="0.1" value="4" style="flex:1"><span id="wsl5v" style="width:80px;text-align:right">4,0 rad/s</span></div>
+    </div>
+    <div class="r1 wrap">
+      <label>Kol r <input type="number" id="r5" min="0.2" max="1.2" step="0.01" value="0.65"> m</label>
+      <label>Düzlem <select id="pl5"><option value="h">yatay</option><option value="v">düşey</option></select></label>
+      <label><input type="checkbox" id="man5"> Elle</label>
+    </div>
+    <div class="r2">
+      <button class="btn ghost" id="graphBtn5">📊 Grafik</button>
+      <button class="btn drop" id="actBtn5">↺ SIFIRLA</button>
+      <button class="btn ghost" id="setBtn5">⚙</button>
+    </div>
+  </div>
+
+  <div class="sheet" id="graphSheet5"><div class="in">
+    <h3>Ölçümlerim</h3>
+    <div class="seg" id="gmode5"><button data-m="vw" class="on">v – ω</button><button data-m="aw2">a – ω²</button><button data-m="am">ölçülen – hesaplanan a</button></div>
+    <canvas id="gcv5" class="gcv"></canvas>
+    <table><thead><tr><th>#</th><th>ω (rad/s)</th><th>T (s)</th><th>v (m/s)</th><th>a=ω²r</th><th>a ölçülen</th><th>Sv.</th></tr></thead><tbody id="tbody5"></tbody></table>
+    <div class="res"><div class="btns"><button class="btn ghost" id="clrBtn5">Kayıtları sil</button><button class="btn" data-close>Kapat</button></div></div>
+  </div></div>
+  <div class="sheet" id="resSheet5"><div class="in res" id="resIn5"></div></div>
+  <div class="sheet" id="quizSheet5"><div class="in" id="quizIn5"></div></div>
+  <div class="sheet" id="setSheet5"><div class="in set">
+    <h3>Ayarlar</h3>
+    <label>Hedefte kalma süresi
+      <select id="hold5"><option value="2">2 s</option><option value="1.5">1,5 s</option><option value="3">3 s</option></select></label>
+    <label>Hız uyarısı sınırı
+      <select id="lim5"><option value="1.5">1,5 tur/s</option><option value="1">1 tur/s</option><option value="2">2 tur/s</option></select></label>
+    <label>Hız ve ivme oklarını göster <input type="checkbox" id="arr5" checked></label>
+    <p style="font-size:13px;color:#6b7385;line-height:1.4"><b>Nasıl ölçülüyor?</b> Telefon elinde sabit durduğu için kolunla aynı açısal hızla döner. Jiroskop bu açısal hızı ω doğrudan ölçer (rad/s). Periyot T = 2π / ω, çizgisel hız v = ω·r, merkezcil ivme a = ω²·r = v² / r ile hesaplanır. Yarıçap r, omzundan telefonun ortasına kadar olan uzaklıktır; mezurayla ölçüp yukarıya yaz.</p>
+    <p style="font-size:13px;color:#6b7385;line-height:1.4"><b>İvmeölçer:</b> Ekranda “ivmeölçer” diye yazan değer, telefonun ivmeölçerinin yerçekimi çıkarılmış ölçümüdür. Düzgün dönerken a = ω²·r’ye yakın çıkmalıdır. Farkın nedenleri: r’nin tam ölçülememesi, ivmeölçerin telefonun tam ortasında olmaması, kolun tam düz kalmaması ve hızlanıp yavaşlarken eklenen teğetsel ivme.</p>
+    <p style="font-size:13px;color:#6b7385;line-height:1.4"><b>Düşey düzlem:</b> Kolunu düşeyde çevirirken yerçekimi de işin içine girer: tepede yavaşlarsın, altta hızlanırsın, kolun altta daha çok çekilir. Bu yüzden ω tur boyunca biraz değişir ve ölçümler yatay düzleme göre daha dağınık çıkar.</p>
+    <p style="font-size:13px;color:#6b7385;line-height:1.4"><b>Harmonik hareket:</b> Düzgün çembersel hareket yapan noktanın bir çap üzerindeki izdüşümü (gölgesi) basit harmonik hareket yapar: x = r·cos(ωt), v = −ω·r·sin(ωt), a = −ω²·r·cos(ωt). Gölgenin periyodu dönmenin periyoduna, genliği yarıçapa eşittir.</p>
+    <div class="res"><div class="btns"><button class="btn" data-close>Tamam</button></div></div>
+  </div></div>
+</section>
+
 <div class="toast" id="toast"></div>
 </div>
 
@@ -397,6 +478,7 @@ th:first-child,td:first-child{text-align:left}
    Aşama 1: Açılış + seviye haritası   Aşama 2: Serbest düşme (5 seviye)
    Sürüm 3: Oyun 3 – ses dalgaları (salınım frekansı → ses frekansı, genlik → şiddet)
    Sürüm 4: Oyun 4 – ışığın dalga karakteri (salınım frekansı → renk, genlik → parlaklık)
+   Sürüm 5: Oyun 5 – çembersel hareket (jiroskop ω → v = ω·r, a = ω²·r) ve izdüşümü basit harmonik hareket
    ===================================================================== */
 
 /* ---------- yardımcılar ---------- */
@@ -406,7 +488,7 @@ const parseNum = s => parseFloat(String(s).replace(',', '.'));
 function toast(msg, ms=2200){ const t=$('#toast'); t.textContent=msg; t.classList.add('show');
   clearTimeout(toast._h); toast._h=setTimeout(()=>t.classList.remove('show'), ms); }
 function show(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('active', s.id===id));
-  if(id==='game1') G.onShow(); if(id==='game2') G2.onShow(); if(id==='game3') G3.onShow(); else G3.mute(); if(id==='game4') G4.onShow(); else if(G4.full){ G4.full=false; $('#full4').classList.remove('show'); } if(id==='map') drawMap(); }
+  if(id==='game1') G.onShow(); if(id==='game2') G2.onShow(); if(id==='game3') G3.onShow(); else G3.mute(); if(id==='game4') G4.onShow(); else if(G4.full){ G4.full=false; $('#full4').classList.remove('show'); } if(id==='game5') G5.onShow(); if(id==='map') drawMap(); }
 
 /* ---------- ilerleme kaydı (tarayıcıda) ---------- */
 const LEVEL_COLORS = ['#14b04b','#5b8fd9','#e8262a','#8e44ad','#e3a008'];
@@ -415,7 +497,7 @@ const GAMES = [
   {id:2, sid:'2b', name:'Eğik düzlemde hareket', ready:true},
   {id:3, name:'Ses dalgalarını keşfediyorum', ready:true},
   {id:4, name:'Işığın dalga karakteri', ready:true},
-  {id:5, name:'Çembersel hareket'},
+  {id:5, name:'Çembersel hareket', ready:true},
 ];
 const Store = {
   key:'pes_progress_v1',
@@ -490,7 +572,7 @@ function drawMap(){
   svg.innerHTML = h;
   svg.querySelectorAll('.node').forEach(n=>n.addEventListener('click', ()=>{
     const id = +n.dataset.g;
-    if(id===1) show('game1'); else if(id===2) show('game2'); else if(id===3) show('game3'); else if(id===4) show('game4'); else toast(`Oyun ${id} bir sonraki aşamada eklenecek.`);
+    if(id===1) show('game1'); else if(id===2) show('game2'); else if(id===3) show('game3'); else if(id===4) show('game4'); else if(id===5) show('game5'); else toast(`Oyun ${id} bir sonraki aşamada eklenecek.`);
   }));
 }
 
@@ -2178,7 +2260,601 @@ const G4 = {
 G.init();
 G2.init();
 G3.init();
+
+/* =====================================================================
+   OYUN 5 – ÇEMBERSEL HAREKET VE BASİT HARMONİK HAREKET
+   Öğrenci telefonu avucunda tutar, kolunu düz tutarak omzu çevresinde
+   (yatay ya da düşey düzlemde) döndürür. Telefon kolla birlikte döndüğü için
+   jiroskobun ölçtüğü açısal hız kolun açısal hızıdır:
+       ω = |rotationRate|  (rad/s)      T = 2π / ω      f = ω / 2π
+       v = ω·r                          a = ω²·r = v² / r   (r: omuz–telefon)
+   İvmeölçerin yerçekimsiz ölçümü |a| karşılaştırma için gösterilir.
+   Seviye 4–5: noktanın yatay çap üzerindeki izdüşümü (gölge)
+       x = r·cos θ,   v_x = −ω·r·sin θ,   a_x = −ω²·r·cos θ  → basit harmonik hareket
+       v_max = ω·r (denge noktasında),  a_max = ω²·r (uçlarda)
+   ===================================================================== */
+const LEVELS5 = [
+  {t:'Keşif: çembersel hareket ve çizgisel hız', d:g=>`Telefonu avucunda sıkıca tut, kolunu dirsekten bükmeden ${g.plane==='h'?'<b>yere paralel (yatay)</b>':'<b>düşey</b>'} düzlemde döndür; ekrandaki nokta senin telefonun. Yavaş, orta ve hızlı <b>3 farklı ritim</b> dene. Her ritmi yaklaşık <b>2 saniye düzenli</b> sürdür, oyun kendisi kaydeder. Kolunun uzunluğunu (omuzdan telefonun ortasına) aşağıya <b>r</b> olarak yaz.`},
+  {t:'Keşif: merkezcil ivme', d:g=>`Hızın büyüklüğü sabit kalsa bile yönü her an değişiyor; öyleyse bir ivme var! Kolunu <b>3 farklı hızda</b> döndür ve merkeze doğru olan <b>mor ivme okunu</b> izle. Açısal hız 2 katına çıkınca ivme kaç katına çıkıyor? Her hızı yaklaşık <b>2 saniye</b> düzenli koru.`},
+  {t:'Hedef hız ya da ivme', d:g=>`Hedefteki çizgisel hızı ya da merkezcil ivmeyi tutturacak kadar hızlı döndür ve <b>${fmt(g.holdNeed,g.holdNeed%1?1:0)} saniye</b> koru. Gereken açısal hızı önce hesapla: v = ω·r, a = ω²·r.`},
+  {t:'Harmonik hareket: izdüşüm', d:g=>`Çemberin altındaki çizgide noktanın <b>gölgesi</b> (izdüşümü) hareket edecek. Önce gölgenin nasıl hareket edeceğini <b>tahmin et</b>. Sonra kolunu hep aynı yönde, düzenli döndürerek <b>3 tam tur</b> at ve gölgeyi izle.`},
+  {t:'Harmonik hareket: hız ve ivme tahmini', d:g=>`Gölgenin hızı ve ivmesi nerede en büyük, nerede sıfır? Önce <b>tahmin et</b>. Sonra kolunu düzenli döndür; oyun açısal hızını ölçecek ve gölgenin <b>en büyük hızını</b> ve <b>en büyük ivmesini</b> tahmin etmeni isteyecek. Sonunda tahminlerini gerçek değerlerle karşılaştıracaksın.`},
+];
+const ERR5 = e => e<=0.04?3 : e<=0.08?2 : 1;
+/* tahmin soruları: [soru, seçenekler, doğru indeks, açıklama] */
+const Q5 = {
+  l4a:[
+    ['Telefon çemberde düzgün dönerken gölgesi (yatay çizgideki izdüşümü) nasıl hareket eder?',
+     ['Sabit hızla bir uçtan öbür uca gidip gelir','Ortada en hızlıdır; uçlara yaklaştıkça yavaşlar ve uçta bir an durur','Uçlarda en hızlıdır; ortada yavaşlar'],1,
+     'Gölge ortadan geçerken telefon tam yatay yönde gider, hızın tamamı gölgeye geçer. Uçlarda telefon dik yönde gider, gölge bir an durur.'],
+    ['Gölgenin konum–zaman (x–t) grafiği nasıl görünür?',
+     ['Düz çizgilerden oluşan zikzak (üçgen dalga)','Yumuşak, dalgalı bir eğri (sinüs eğrisi)','Sürekli yükselen düz bir çizgi'],1,
+     'x = r·cos(ωt): gölgenin konumu zamanla sinüs (kosinüs) eğrisi çizer.'],
+  ],
+  l4b:[
+    ['Gölge bir gidiş-dönüşü ne kadar sürede tamamlar?',
+     ['Bir turun yarısı kadar','Bir tur kadar: gölgenin periyodu dönmenin periyoduna eşit','İki tur kadar'],1,
+     'Telefon bir tur attığında gölge bir tam salınım yapar; periyotlar ve frekanslar eşittir.'],
+    ['Gölgenin genliği (ortadan uca uzaklığı) neye eşittir?',
+     ['Kol uzunluğu r','2r (çemberin çapı)','r / 2'],0,
+     'Gölge −r ile +r arasında gider; genlik yarıçapa eşittir, iki uç arası 2r’dir.'],
+  ],
+  l5:[
+    ['Gölgenin hızı nerede en büyüktür?',
+     ['Uçlarda','Ortada (denge noktasında)','Her yerde aynıdır'],1,
+     'Hız denge noktasında en büyüktür (v_max = ω·r); uçlarda sıfırdır.'],
+    ['Gölgenin ivmesi nerede en büyüktür?',
+     ['Uçlarda','Ortada (denge noktasında)','Her yerde aynıdır'],0,
+     'İvme uçlarda en büyüktür (a_max = ω²·r); denge noktasından geçerken sıfırdır.'],
+    ['Gölgenin ivmesinin yönü nedir?',
+     ['Her zaman hareket yönündedir','Her zaman denge noktasına (ortaya) doğrudur','Her zaman sağa doğrudur'],1,
+     'a = −ω²·x: ivme konumla zıt yönlüdür, hep denge noktasına doğrudur. Bu, merkezcil ivmenin izdüşümüdür.'],
+  ],
+};
+
+const G5 = {
+  cv:null, ctx:null, W:0, Hpx:0, dpr:1,
+  r:0.65, plane:'h', holdNeed:2, tol:0.12, fLim:1.5, arrows:true,
+  rate:null, gyroT:-99, acc:null, accT:-99, u:null, ws:0, wsign:0, aM:0, aMok:false,
+  shownAt:0, manual:false, manShown:null, autoToast:false, safeShown:false,
+  w:0, ok:false, th:0, turns:0, dir:0, lastNow:0, buf:[], lastWarn:0,
+  level:1, recs:[], trials:[], target:null, solved:false, hold:0, holdV:[], grace:0, err:0, inB:false,
+  stab:[], stabStart:0, stage:'', ans:{}, spinTurns:0, w0:0, pred:null, simT:0, showT:0, resShown:false, gmode:'vw',
+
+  init(){
+    this.cv=$('#cv5'); this.ctx=this.cv.getContext('2d');
+    new ResizeObserver(()=>this.resize()).observe($('#stageWrap5'));
+    window.addEventListener('devicemotion', e=>this.motion(e));
+    this.bind(); this.setLevel(1);
+    requestAnimationFrame(t=>this.loop(t));
+  },
+  active(){ return $('#game5').classList.contains('active'); },
+  onShow(){ this.resize(); this.buildChips(); G.keepAwake(); this.shownAt=performance.now()/1000; this.autoToast=false;
+    if(!this.safeShown) $('#safe5').classList.add('show'); },
+  resize(){ const r=$('#stageWrap5').getBoundingClientRect(); if(!r.width) return;
+    this.dpr=Math.min(devicePixelRatio||1,3); this.cv.width=r.width*this.dpr; this.cv.height=r.height*this.dpr; this.W=r.width; this.Hpx=r.height; },
+
+  /* ----- sensör ----- */
+  motion(e){
+    if(!this.active()) return;
+    const now=performance.now()/1000, rr=e.rotationRate;
+    if(rr && (rr.alpha!=null || rr.beta!=null || rr.gamma!=null)){
+      const D=Math.PI/180;                         // tarayıcılar derece/saniye verir
+      this.rate=[(rr.beta||0)*D, (rr.gamma||0)*D, (rr.alpha||0)*D]; this.gyroT=now;
+    }
+    const a=e.acceleration;
+    if(a && a.x!=null){ this.acc=[a.x, a.y||0, a.z||0]; this.accT=now; }
+  },
+  hasSensor(now){ return now-this.gyroT < 1; },
+  manualMode(now){ return this.manual || (!this.hasSensor(now) && now-this.shownAt > 1.5 && !$('#safe5').classList.contains('show')); },
+  chime(){ G3.audioInit(); G3.chime(); },
+
+  /* ----- arayüz ----- */
+  bind(){
+    $('#g5Back').onclick=()=>show('map');
+    $('#safeOk5').onclick=()=>{ this.safeShown=true; $('#safe5').classList.remove('show'); this.shownAt=performance.now()/1000; };
+    $('#safeMan5').onclick=()=>{ this.safeShown=true; this.manual=true; $('#man5').checked=true; $('#safe5').classList.remove('show'); };
+    $('#man5').onchange=e=>{ this.manual=e.target.checked; this.resetRun(); };
+    const sl=()=>{ $('#wsl5v').textContent=fmt(parseNum($('#wsl5').value),1)+' rad/s'; };
+    $('#wsl5').oninput=sl; sl();
+    $('#r5').addEventListener('change', e=>{ let v=parseNum(e.target.value); if(!(v>0)) v=0.65; v=Math.min(1.2, Math.max(0.2, v));
+      e.target.value=v; this.r=v; if(this.level===3) this.newTarget(); else this.renderTask(); });
+    $('#pl5').onchange=e=>{ this.plane=e.target.value; this.renderTask(); };
+    $('#actBtn5').onclick=()=>this.action();
+    $('#graphBtn5').onclick=()=>{ this.renderTable(); $('#graphSheet5').classList.add('show'); this.drawGraph(); };
+    $('#setBtn5').onclick=()=>$('#setSheet5').classList.add('show');
+    $('#clrBtn5').onclick=()=>{ this.trials=[]; this.renderTable(); this.drawGraph(); };
+    $('#hold5').onchange=e=>{ this.holdNeed=+e.target.value; this.resetHold(); this.renderTask(); };
+    $('#lim5').onchange=e=>{ this.fLim=+e.target.value; if(this.level===3) this.newTarget(); };
+    $('#arr5').onchange=e=>{ this.arrows=e.target.checked; };
+    $('#gmode5').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+      $('#gmode5').querySelectorAll('button').forEach(x=>x.classList.toggle('on', x===b)); this.gmode=b.dataset.m; this.drawGraph(); });
+  },
+  buildChips(){
+    const c=$('#chips5'); c.innerHTML='';
+    for(let l=1;l<=5;l++){
+      const b=document.createElement('button'); b.className='chip'; b.style.background=LEVEL_COLORS[l-1];
+      const s=Store.stars(5,l); if(s) b.classList.add('done'); if(l===this.level) b.classList.add('on');
+      b.innerHTML=(Store.unlocked(5,l)?l:'🔒')+(s?`<span class="st">${'★'.repeat(s)}</span>`:'');
+      b.onclick=()=>{ if(!Store.unlocked(5,l)) return toast('Önce bir önceki seviyeyi geç.'); this.setLevel(l); };
+      c.appendChild(b);
+    }
+  },
+  setLevel(l){
+    this.level=l; this.recs=[]; this.target=null; this.solved=false; this.ans={}; this.pred=null; this.w0=0; this.resShown=false;
+    this.stage = l>=4 ? 'ask' : '';
+    this.resetRun();
+    const h=l>=4; $('#vb5').style.display=h?'none':''; $('#ab5').style.display=h?'none':'';
+    if(l===3) this.newTarget(); else this.renderTask();
+    this.buildChips();
+    if(l>=4 && this.active() && this.safeShown) setTimeout(()=>this.openQuiz(l===4?'l4a':'l5'), 350);
+  },
+  resetRun(){ this.stab=[]; this.stabStart=0; this.turns=0; this.spinTurns=0; this.dir=0; this.buf=[]; this.resetHold(); },
+  resetHold(){ this.hold=0; this.holdV=[]; this.grace=0; },
+  action(){
+    const L=this.level, st=this.stage;
+    if(L<=3){ this.resetRun(); toast('Sayaç ve ölçüm sıfırlandı.'); return; }
+    if(st==='ask') return this.openQuiz(L===4?'l4a':'l5');
+    if(st==='q2') return this.openQuiz('l4b');
+    if(st==='num') return this.openNum();
+    this.setLevel(L);                                   // spin / show: baştan
+  },
+  actLabel(){
+    const L=this.level, st=this.stage;
+    const s = L<=3 ? '↺ SIFIRLA' : st==='ask' ? '❓ TAHMİN ET' : st==='q2' ? '❓ SORULAR' : st==='num' ? '✏️ TAHMİN GİR' : '↺ BAŞTAN';
+    const b=$('#actBtn5'); if(b.textContent!==s) b.textContent=s;
+  },
+  newTarget(){
+    const pick=a=>a[Math.floor(Math.random()*a.length)], r=this.r, wmax=2*Math.PI*Math.min(this.fLim,1.3);
+    const cand=[];
+    [1.5,2,2.5,3,3.5,4,4.5].forEach(v=>{ const w=v/r; if(w>=2.5 && w<=wmax) cand.push({k:'v', val:v}); });
+    [8,10,12,15,18,20,25,30].forEach(a=>{ const w=Math.sqrt(a/r); if(w>=2.5 && w<=wmax) cand.push({k:'a', val:a}); });
+    if(!cand.length) cand.push({k:'v', val:Math.round(3.5*r*10)/10});
+    const old=this.target;
+    for(let i=0;i<12;i++){ this.target=pick(cand); if(!old || old.k!==this.target.k || old.val!==this.target.val) break; }
+    this.solved=false; this.resetHold(); this.renderTask();
+  },
+  renderTask(){
+    const L=this.level, Lv=LEVELS5[L-1], t=this.target; let h=`<b>Seviye ${L} – ${Lv.t}.</b> ${Lv.d(this)}`;
+    if(L===3 && t) h+=`<div class="row">🎯 Hedef: <b style="font-size:17px">${t.k==='v'?`v = ${fmt(t.val,1)} m/s`:`a = ${fmt(t.val,0)} m/s²`}</b> <span style="color:#6b7385">(r = ${fmt(this.r,2)} m)</span> <button class="btn ghost mini" id="nt5">Yeni hedef</button></div>`;
+    if(L>=4){
+      const st=this.stage;
+      const msg = st==='ask' ? 'Adım 1: tahminlerini yap.' :
+        st==='spin' ? (L===4 ? 'Adım 2: hep aynı yönde düzenli döndür, 3 tam tur at.' : 'Adım 2: kolunu düzenli döndür; oyun ω’yı ölçecek.') :
+        st==='q2' ? 'Adım 3: gördüklerine göre iki soruyu yanıtla.' :
+        st==='num' ? `Adım 3: ω = ${fmt(this.w0,2)} rad/s ölçüldü. Gölgenin en büyük hızını ve ivmesini tahmin et.` :
+        st==='show' ? 'Adım 4: gölgenin hızını ve ivmesini izle, tahminlerinle karşılaştır.' : '';
+      const bt = st==='ask' ? `<button class="btn mini" id="qz5">Tahmin et</button>` : st==='q2' ? `<button class="btn mini" id="qz5">Soruları aç</button>` : st==='num' ? `<button class="btn mini" id="qz5">Tahmin gir</button>` : '';
+      h+=`<div class="row"><b>${msg}</b> ${bt}</div>`;
+    }
+    $('#task5').innerHTML=h;
+    const n=$('#nt5'); if(n) n.onclick=()=>this.newTarget();
+    const q=$('#qz5'); if(q) q.onclick=()=>this.action();
+    this.actLabel();
+  },
+
+  /* ----- tahmin pencereleri ----- */
+  openQuiz(key){
+    const qs=Q5[key]; this.ans[key]=this.ans[key]||[];
+    const A=this.ans[key];
+    const head = key==='l4b' ? 'Gözlemine göre yanıtla' : 'Tahminin ne?';
+    let h=`<h3>${head}</h3>`;
+    qs.forEach((q,i)=>{ h+=`<div class="qz"><div class="qt">${i+1}. ${q[0]}</div>`+
+      q[1].map((o,j)=>`<button class="opt${A[i]===j?' on':''}" data-q="${i}" data-o="${j}">${'ABC'[j]}) ${o}</button>`).join('')+`</div>`; });
+    h+=`<div class="res"><div class="btns"><button class="btn ghost" data-close>Vazgeç</button><button class="btn" id="qOk5">${key==='l4b'?'Yanıtla':'Tahminimi kaydet'}</button></div></div>`;
+    const box=$('#quizIn5'); box.innerHTML=h;
+    box.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{ const i=+b.dataset.q, j=+b.dataset.o; A[i]=j;
+      box.querySelectorAll(`.opt[data-q="${i}"]`).forEach(x=>x.classList.toggle('on', +x.dataset.o===j)); });
+    box.querySelector('[data-close]').onclick=()=>$('#quizSheet5').classList.remove('show');
+    $('#qOk5').onclick=()=>{
+      if(qs.some((q,i)=>A[i]==null)) return toast('Her soruya bir yanıt seç.');
+      $('#quizSheet5').classList.remove('show');
+      if(key==='l4b') return this.finishL4();
+      this.stage='spin'; this.resetRun(); this.renderTask();
+      toast(this.level===4 ? 'Tahminin kaydedildi. Şimdi 3 tam tur döndür!' : 'Tahminin kaydedildi. Şimdi düzenli döndür!', 2600);
+    };
+    $('#quizSheet5').classList.add('show');
+  },
+  openNum(){
+    const w=this.w0, r=this.r, p=this.pred||{};
+    const box=$('#quizIn5');
+    box.innerHTML=`<h3>Sayısal tahmin</h3>
+      <p style="font-size:14px;line-height:1.4;margin:4px 0 8px">Ölçülen açısal hız <b>ω = ${fmt(w,2)} rad/s</b> (T = ${fmt(2*Math.PI/w,2)} s), kol uzunluğu <b>r = ${fmt(r,2)} m</b>. Gölge bu dönmenin izdüşümü.</p>
+      <div class="qnum">
+        <label>Gölgenin en büyük hızı v<sub>max</sub> <span><input type="text" inputmode="decimal" id="pv5" value="${p.v!=null?fmt(p.v,2):''}"> m/s</span></label>
+        <label>Gölgenin en büyük ivmesi a<sub>max</sub> <span><input type="text" inputmode="decimal" id="pa5" value="${p.a!=null?fmt(p.a,1):''}"> m/s²</span></label>
+      </div>
+      <p style="font-size:12.5px;color:#6b7385;line-height:1.4">İpucu: Gölge ortadan geçerken telefon hangi yönde ve hangi hızla gidiyordu? Gölge uçtayken telefonun ivmesi hangi yöndeydi?</p>
+      <div class="res"><div class="btns"><button class="btn ghost" data-close>Vazgeç</button><button class="btn" id="nOk5">Tahminimi kaydet</button></div></div>`;
+    box.querySelector('[data-close]').onclick=()=>$('#quizSheet5').classList.remove('show');
+    $('#nOk5').onclick=()=>{
+      const v=parseNum($('#pv5').value), a=parseNum($('#pa5').value);
+      if(!(v>=0) || !(a>=0)) return toast('İki tahmini de sayı olarak yaz.');
+      this.pred={v, a}; $('#quizSheet5').classList.remove('show');
+      this.stage='show'; this.simT=0; this.showT=0; this.buf=[]; this.resShown=false; this.renderTask();
+    };
+    $('#quizSheet5').classList.add('show');
+  },
+
+  /* ----- döngü ----- */
+  loop(ms){
+    const now=ms/1000, dt=Math.min(0.05, Math.max(0, now-(this.lastNow||now))); this.lastNow=now;
+    if(this.active()){
+      const t=performance.now()/1000;
+      this.measure(t, dt); this.game(t, dt); this.hud(); this.orient(t); this.draw(dt);
+    }
+    requestAnimationFrame(x=>this.loop(x));
+  },
+  measure(now, dt){
+    const man=this.manualMode(now);
+    if(man!==this.manShown){ this.manShown=man; $('#man5row').style.display=man?'':'none';
+      if(man && !this.manual && !this.autoToast){ this.autoToast=true; toast('Jiroskop verisi gelmiyor: kaydırıcıyla dene.', 2800); } }
+    let sig=0, mag=0, have=false;
+    if(man){ mag=parseNum($('#wsl5').value); sig=mag; have=true; }
+    else if(this.hasSensor(now) && this.rate){
+      const v=this.rate; mag=Math.hypot(v[0],v[1],v[2]); have=true;
+      // dönme ekseni (telefona göre sabit): işareti hizalanmış yavaş ortalama
+      if(mag>1){ let s=v.map(x=>x/mag);
+        if(!this.u) this.u=s.slice();
+        else { if(s[0]*this.u[0]+s[1]*this.u[1]+s[2]*this.u[2]<0) s=s.map(x=>-x);
+          const k=1-Math.exp(-dt/0.8); for(let i=0;i<3;i++) this.u[i]+=k*(s[i]-this.u[i]);
+          const n=Math.hypot(...this.u)||1; this.u=this.u.map(x=>x/n); } }
+      sig = this.u ? v[0]*this.u[0]+v[1]*this.u[1]+v[2]*this.u[2] : mag;
+    }
+    if(have){ const al = man ? 1 : 1-Math.exp(-dt/0.15); this.ws += al*(mag-this.ws); }
+    else this.ws=0;
+    this.wsign=sig;
+    // ivmeölçer (yerçekimsiz) büyüklüğü
+    if(!man && now-this.accT<1 && this.acc){ const m=Math.hypot(...this.acc), al=1-Math.exp(-dt/0.3);
+      this.aM = this.aMok ? this.aM+al*(m-this.aM) : m; this.aMok=true; } else this.aMok=false;
+    this.w=this.ws; this.ok = have && this.w>=0.8;
+    // konum açısı ve tur sayacı
+    if(have){
+      this.th += sig*dt;
+      if(Math.abs(sig)>1){ const d=Math.sign(sig);
+        if(this.dir && d!==this.dir){ this.spinTurns=0;
+          if(this.level===4 && this.stage==='spin' && now-this.lastWarn>2.5){ this.lastWarn=now; toast('Yön değişti: hep aynı yönde döndür.'); } }
+        this.dir=d; this.spinTurns += Math.abs(sig)*dt/(2*Math.PI); }
+      this.turns += Math.abs(sig)*dt/(2*Math.PI);
+    }
+    let th=this.th, sg=sig;
+    if(this.level===5 && this.stage==='show'){ th=this.w0*this.simT; sg=this.w0; }
+    const x=Math.cos(th), sn=Math.sin(th);
+    this.buf.push({t:now, v:this.ok?this.v():0, a:this.ok?this.a():0, x:this.r*x, vx:-sg*this.r*sn, ax:-sg*sg*this.r*x, ok:this.ok});
+    while(this.buf.length && now-this.buf[0].t>6) this.buf.shift();
+  },
+  v(){ return this.w*this.r; },
+  a(){ return this.w*this.w*this.r; },
+  fast(){ return this.ok && this.w/(2*Math.PI) > this.fLim; },
+  game(now, dt){
+    const L=this.level;
+    if(L<=2) return this.explore(now);
+    if(L===3) return this.target3(dt);
+    if(this.stage==='spin'){
+      if(L===4 && this.spinTurns>=3){ this.chime(); this.trials.push(this.rec(4)); this.stage='q2'; this.renderTask(); setTimeout(()=>this.openQuiz('l4b'), 500); }
+      if(L===5) this.measureW0(now);
+    }
+    if(L===5 && this.stage==='show'){
+      this.simT+=dt; this.showT+=dt;
+      if(!this.resShown && this.showT >= Math.max(3.5, 3*2*Math.PI/this.w0)){ this.resShown=true; this.finishL5(); }
+    }
+  },
+  rec(lvl){ return {w:this.w, r:this.r, v:this.v(), a:this.a(), aM:this.aMok?this.aM:null, lvl, pl:this.plane}; },
+  stableW(now, minW){
+    if(!this.ok || this.fast() || this.w<minW){ this.stab=[]; this.stabStart=Math.max(this.stabStart, now); return null; }
+    if(!this.stab.length && now<this.stabStart) return null;
+    if(!this.stab.length) this.stabStart=now;
+    this.stab.push({t:now, w:this.w, aM:this.aMok?this.aM:null});
+    while(this.stab.length && now-this.stab[0].t>1.5) this.stab.shift();
+    if(now-this.stabStart < 1.5) return null;
+    const ws=this.stab.map(x=>x.w), mn=Math.min(...ws), mx=Math.max(...ws), me=ws.reduce((a,b)=>a+b,0)/ws.length;
+    const lim = this.plane==='v' ? 0.40 : 0.30;
+    if((mx-mn)/me > lim) return null;
+    const am=this.stab.filter(x=>x.aM!=null).map(x=>x.aM);
+    return {w:me, aM: am.length>this.stab.length/2 ? am.reduce((a,b)=>a+b,0)/am.length : null};
+  },
+  explore(now){
+    const s=this.stableW(now, 1.5); if(!s) return;
+    const L=this.level;
+    if(this.recs.some(r=>Math.abs(r.w-s.w)<0.8)){
+      if(now-this.lastWarn>3){ this.lastWarn=now; toast('Bu hızı zaten kaydettin; daha hızlı ya da daha yavaş döndür.'); } return; }
+    const r={w:s.w, r:this.r, v:s.w*this.r, a:s.w*s.w*this.r, aM:s.aM, lvl:L, pl:this.plane};
+    this.recs.push(r); this.trials.push(r); this.stab=[]; this.stabStart=now+0.8; this.chime();
+    const n=this.recs.length;
+    toast(L===1 ? `Kayıt ${n}/3: ω = ${fmt(r.w,1)} rad/s, T = ${fmt(2*Math.PI/r.w,2)} s → v = ${fmt(r.v,2)} m/s`
+               : `Kayıt ${n}/3: ω = ${fmt(r.w,1)} rad/s → a = ω²r = ${fmt(r.a,1)} m/s²`, 2600);
+    if(n===3) setTimeout(()=>this.exploreDone(), 900);
+  },
+  exploreDone(){
+    if(this.recs.length<3) return;
+    const L=this.level, so=[...this.recs].sort((a,b)=>a.w-b.w), r0=so[0], r2=so[2];
+    const pl = this.plane==='v' ? '<br><small>Düşey düzlemde dönerken yerçekimi de işin içine girer: tepede yavaşlar, altta hızlanırsın. Bu yüzden ω tur boyunca biraz değişir.</small>' : '';
+    if(L===1){
+      const list=so.map(r=>`ω = ${fmt(r.w,2)} rad/s · T = ${fmt(2*Math.PI/r.w,2)} s → <b>v = ${fmt(r.v,2)} m/s</b>`).join('<br>');
+      return this.result(3, `${list}<br><br>Hızlı döndürdükçe bir turun süresi (periyot <b>T</b>) kısaldı, <b>açısal hız ω</b> ve <b>çizgisel hız v</b> büyüdü. Telefon bir turda çemberin çevresi kadar yol alır: 2πr = ${fmt(2*Math.PI*this.r,2)} m. Bu yüzden <b>v = 2πr / T = ω·r</b>. Açısal hız ω = 2π / T, bir saniyede taranan açıdır (radyan/saniye).<br>Kolunun her noktası aynı ω ile döner, ama dirseğin gibi merkeze yakın noktalar küçük çember çizdiği için daha yavaş gider. Hızın büyüklüğü sabit kalsa da <b>yönü</b> her an değişir: yeşil hız oku hep çembere teğettir.${pl}`);
+    }
+    const kw=r2.w/r0.w, ka=r2.a/r0.a;
+    const list=so.map(r=>`ω = ${fmt(r.w,2)} rad/s → <b>a = ω²r = ${fmt(r.a,1)} m/s²</b>${r.aM!=null?` · ivmeölçer ${fmt(r.aM,1)}`:''}`).join('<br>');
+    const ms=so.filter(r=>r.aM!=null);
+    let cmp='';
+    if(ms.length){ const q=ms.reduce((s,r)=>s+r.aM/r.a,0)/ms.length;
+      cmp=`<br>İvmeölçerin ölçtüğü değerler, ω²r ile hesaplananların ortalama <b>%${Math.round(q*100)}</b>’i kadar. ${Math.abs(q-1)<=0.2?'Çok iyi bir uyum!':'Fark büyükse r’yi yeniden ölç; ivmeölçer telefonun tam ortasında olmayabilir, kol da tam düz kalmayabilir.'}`; }
+    this.result(3, `${list}<br><br>Merkezcil ivme her an çemberin merkezine (omzuna) doğrudur; hızın büyüklüğünü değil <b>yönünü</b> değiştirir. Büyüklüğü <b>a = v² / r = ω²·r</b>. Senin kayıtlarında ω ${fmt(kw,1)} katına çıkınca a ${fmt(ka,1)} katına çıktı (${fmt(kw,1)}² ≈ ${fmt(kw*kw,1)}). Yani açısal hız 2 katına çıkınca merkezcil ivme 4 katına çıkar.${cmp}<br><small>Grafikte “a – ω²” düz bir doğru verir, eğimi r’dir.</small>${pl}`);
+  },
+  target3(dt){
+    if(this.solved || !this.target) return;
+    const t=this.target, val = t.k==='v' ? this.v() : this.a();
+    this.err=Math.abs(val-t.val)/t.val; this.inB = this.ok && !this.fast() && this.err<=this.tol;
+    if(this.inB){ this.hold+=dt; this.grace=0; this.holdV.push({w:this.w, aM:this.aMok?this.aM:null}); }
+    else if(this.hold>0){ this.grace+=dt; if(this.grace>0.4) this.resetHold(); }
+    if(this.hold>=this.holdNeed) this.finish3();
+  },
+  finish3(){
+    if(!this.holdV.length) return;
+    const hv=this.holdV.slice(Math.floor(this.holdV.length*0.4)), mw=hv.reduce((a,v)=>a+v.w,0)/hv.length, r=this.r, t=this.target;
+    const val = t.k==='v' ? mw*r : mw*mw*r, e=Math.abs(val-t.val)/t.val;
+    const am=hv.filter(v=>v.aM!=null).map(v=>v.aM);
+    this.solved=true; this.chime(); this.trials.push({w:mw, r, v:mw*r, a:mw*mw*r, aM:am.length?am.reduce((a,b)=>a+b,0)/am.length:null, lvl:3, pl:this.plane});
+    const need = t.k==='v' ? t.val/r : Math.sqrt(t.val/r);
+    const how = t.k==='v' ? `ω = v / r = ${fmt(t.val,1)} / ${fmt(r,2)} ≈ ${fmt(need,2)} rad/s` : `ω = √(a / r) = √(${fmt(t.val,0)} / ${fmt(r,2)}) ≈ ${fmt(need,2)} rad/s`;
+    this.result(ERR5(e), `Hedef ${t.k==='v'?`v = ${fmt(t.val,1)} m/s`:`a = ${fmt(t.val,0)} m/s²`}; senin ortalaman <b>${t.k==='v'?fmt(val,2)+' m/s':fmt(val,1)+' m/s²'}</b> (ω = ${fmt(mw,2)} rad/s, T = ${fmt(2*Math.PI/mw,2)} s). Hata: %${fmt(e*100,1)}<br><small>Gereken açısal hız: ${how}, yani her ${fmt(2*Math.PI/need,2)} saniyede bir tur. ${t.k==='a'?'İvme ω’nın karesiyle arttığı için hızı biraz artırmak ivmeyi çok artırır.':'Çizgisel hız ω ile doğru orantılıdır.'}</small>`);
+  },
+  measureW0(now){
+    const s=this.stableW(now, 2.5); if(!s) return;
+    this.w0=s.w; this.trials.push({w:s.w, r:this.r, v:s.w*this.r, a:s.w*s.w*this.r, aM:s.aM, lvl:5, pl:this.plane});
+    this.chime(); this.stage='num'; this.renderTask(); setTimeout(()=>this.openNum(), 400);
+  },
+  quizSummary(key){
+    const qs=Q5[key], A=this.ans[key]||[]; let n=0;
+    const rows=qs.map((q,i)=>{ const ok=A[i]===q[2]; if(ok) n++;
+      return `<div style="text-align:left;margin:6px 0">${ok?'✅':'❌'} <b>${q[0]}</b><br>Senin yanıtın: ${A[i]!=null?q[1][A[i]]:'–'}${ok?'':`<br>Doğrusu: <b>${q[1][q[2]]}</b>`}<br><small>${q[3]}</small></div>`; }).join('');
+    return {n, rows};
+  },
+  finishL4(){
+    const a=this.quizSummary('l4a'), b=this.quizSummary('l4b'), n=a.n+b.n;
+    const stars = n>=4 ? 3 : n===3 ? 2 : 1;
+    this.result(stars, `${n}/4 doğru.<br>${a.rows}${b.rows}<br><b>Düzgün çembersel hareketin izdüşümü basit harmonik harekettir.</b> Gölgenin konumu x = r·cos(ωt): genliği r, periyodu dönmenin periyodu T = 2π/ω kadardır. Bir yay ucundaki kütle ya da bir sarkaç da (küçük açılarda) aynı biçimde salınır.`);
+  },
+  finishL5(){
+    const q=this.quizSummary('l5'), w=this.w0, r=this.r, vm=w*r, am=w*w*r, p=this.pred||{v:0,a:0};
+    const ev=Math.abs(p.v-vm)/vm, ea=Math.abs(p.a-am)/am, sc=e=>e<=0.10?1:e<=0.25?0.5:0;
+    const tot=q.n+sc(ev)+sc(ea), stars = tot>=4.5 ? 3 : tot>=3 ? 2 : 1;
+    this.result(stars, `${q.rows}
+      <table class="cmp5"><tr><th></th><th>tahminin</th><th>gerçek</th><th>fark</th></tr>
+      <tr><td>v<sub>max</sub> (m/s)</td><td>${fmt(p.v,2)}</td><td><b>${fmt(vm,2)}</b></td><td>%${fmt(ev*100,0)}</td></tr>
+      <tr><td>a<sub>max</sub> (m/s²)</td><td>${fmt(p.a,1)}</td><td><b>${fmt(am,1)}</b></td><td>%${fmt(ea*100,0)}</td></tr></table>
+      Gölge denge noktasından geçerken telefon tam yatay gider; hızının tamamı gölgeye geçer: <b>v<sub>max</sub> = ω·r = ${fmt(w,2)} × ${fmt(r,2)} = ${fmt(vm,2)} m/s</b>. Uçlarda gölge bir an durur (v = 0).<br>
+      Gölge uçtayken telefonun merkezcil ivmesi tam yatay, merkeze doğrudur; ivmenin tamamı gölgeye geçer: <b>a<sub>max</sub> = ω²·r = ${fmt(am,1)} m/s²</b>. Denge noktasında ivme sıfırdır.<br>
+      <small>Basit harmonik harekette x = r·cos(ωt), v = −ω·r·sin(ωt), a = −ω²·x. Hız ile ivme çeyrek periyot kaydırılmıştır: biri en büyükken öbürü sıfırdır.</small>`);
+  },
+  result(stars, html){
+    const L=this.level; Store.setStars(5, L, stars); this.buildChips();
+    const st=[1,2,3].map(i=>`<span class="${i<=stars?'':'off'}">★</span>`).join('');
+    const pass=stars>0, last=L===5;
+    $('#resIn5').innerHTML=`<h3>${pass?'Tebrikler!':'Biraz daha yaklaş!'}</h3><div class="stars">${st}</div><div style="font-size:14.5px;line-height:1.4;text-align:left">${html}</div>
+      <div class="btns"><button class="btn ghost" id="rAgain5">Tekrar dene</button>
+      ${pass&&!last?'<button class="btn" id="rNext5">Sonraki seviye ›</button>':''}
+      ${pass&&last?'<button class="btn" id="rMap5">Haritaya dön</button>':''}</div>`;
+    $('#resSheet5').classList.add('show');
+    const close=()=>$('#resSheet5').classList.remove('show');
+    $('#rAgain5').onclick=()=>{ close(); L===3 ? this.newTarget() : this.setLevel(L); };
+    if($('#rNext5')) $('#rNext5').onclick=()=>{ close(); this.setLevel(L+1); };
+    if($('#rMap5')) $('#rMap5').onclick=()=>{ close(); show('map'); };
+  },
+  hud(){
+    const ok=this.ok, w=this.level===5&&this.stage==='show' ? this.w0 : this.w, on=ok||(this.level===5&&this.stage==='show');
+    $('#wv5').textContent = on ? fmt(w,2)+' rad/s' : '–';
+    $('#Tv5').textContent = on ? fmt(2*Math.PI/w,2)+' s' : '–';
+    $('#vv5').textContent = ok ? fmt(this.v(),2)+' m/s' : '–';
+    $('#av5').textContent = ok ? fmt(this.a(),1)+' m/s²' : '–';
+  },
+  orient(now){
+    const o=$('#orient5'); let txt, bad=false;
+    if(this.manualMode(now)) txt = this.manual ? '🎚 kaydırıcı modu' : '📱 jiroskop yok · kaydırıcı modu';
+    else if(!this.hasSensor(now)) txt='📱 sensör bekleniyor';
+    else if(this.fast()){ txt='⚠ çok hızlı, yavaşla!'; bad=true; }
+    else if(this.ok) txt='🔄 dönme algılandı ✓';
+    else { txt='🔄 kolunu döndür'; bad=true; }
+    if(o.textContent!==txt) o.textContent=txt;
+    o.classList.toggle('bad', bad);
+  },
+  hint(){
+    const L=this.level, now=performance.now()/1000, man=this.manualMode(now);
+    if(this.fast()) return {s:`⚠ Çok hızlı! Saniyede en fazla ${fmt(this.fLim,1)} tur`, c:'#b3261e'};
+    if(L<=2){
+      if(!this.ok) return {s:man?'Kaydırıcıyla ω seç':'Kolunu düz tutarak döndür', c:'#4a5366'};
+      return {s:'Bu hızı 2 saniye düzenli koru…', c:'#16723a'};
+    }
+    if(L===3){
+      if(this.solved) return {s:'Hedefe ulaştın ✓', c:'#16723a'};
+      if(!this.ok) return {s:'Döndür ve hedefi tuttur', c:'#4a5366'};
+      const t=this.target, val=t.k==='v'?this.v():this.a();
+      if(this.inB) return {s:'Hedefte! Böyle devam ✓', c:'#16723a'};
+      return {s: val<t.val ? '⏩ daha hızlı döndür' : '⏪ daha yavaş döndür', c:'#b3261e'};
+    }
+    const st=this.stage;
+    if(st==='ask') return {s:'Önce tahmin et (❓ düğmesi)', c:'#4a5366'};
+    if(st==='spin'){
+      if(!this.ok) return {s:man?'Kaydırıcıyla ω seç':'Kolunu düzenli döndür', c:'#4a5366'};
+      return L===4 ? {s:`Tam tur: ${fmt(Math.min(3,this.spinTurns),1)} / 3`, c:'#16723a'} : {s:'Hızını 2 saniye sabit tut…', c:'#16723a'};
+    }
+    if(st==='q2') return {s:'Soruları yanıtla (❓ düğmesi)', c:'#4a5366'};
+    if(st==='num') return {s:'Tahminini gir (✏️ düğmesi)', c:'#4a5366'};
+    return {s:`ω = ${fmt(this.w0,2)} rad/s ile dönme gösteriliyor`, c:'#16723a'};
+  },
+
+  /* ----- çizim ----- */
+  arrow(c, x0, y0, x1, y1, col, w=3){
+    const L=Math.hypot(x1-x0,y1-y0); if(L<3) return;
+    const ux=(x1-x0)/L, uy=(y1-y0)/L, hl=Math.min(10, L*0.45);
+    c.strokeStyle=col; c.fillStyle=col; c.lineWidth=w; c.beginPath(); c.moveTo(x0,y0); c.lineTo(x1-ux*hl*0.8, y1-uy*hl*0.8); c.stroke();
+    c.beginPath(); c.moveTo(x1,y1); c.lineTo(x1-ux*hl-uy*hl*0.5, y1-uy*hl+ux*hl*0.5); c.lineTo(x1-ux*hl+uy*hl*0.5, y1-uy*hl-ux*hl*0.5); c.closePath(); c.fill(); c.lineWidth=1;
+  },
+  strip(c, x, y, w, h, key, ymax, col, label, signed, lines){
+    c.fillStyle='#fff'; c.fillRect(x,y,w,h); c.strokeStyle='#dfe3ec'; c.strokeRect(x,y,w,h);
+    const mid = signed ? y+h/2 : y+h-4, sc = (signed ? h/2-4 : h-8)/ymax;
+    c.strokeStyle='#c8cedb'; c.beginPath(); c.moveTo(x,mid); c.lineTo(x+w,mid); c.stroke();
+    (lines||[]).forEach(([val,lc,dash,lab])=>{ [val, signed?-val:null].forEach(vv=>{ if(vv==null) return; const yy=mid-vv*sc; if(yy<y||yy>y+h) return;
+      c.strokeStyle=lc; c.setLineDash(dash?[5,4]:[]); c.lineWidth=1.5; c.beginPath(); c.moveTo(x,yy); c.lineTo(x+w,yy); c.stroke(); c.setLineDash([]); c.lineWidth=1; });
+      if(lab){ c.fillStyle=lc; c.font='10px system-ui'; c.textAlign=dash?'center':'right'; c.textBaseline=dash?'top':'bottom';
+        c.fillText(lab, dash?x+w*0.55:x+w-3, mid-val*sc+(dash?1:-1)); } });
+    const B=this.buf; if(B.length>1){ const t1=B[B.length-1].t, span=6;
+      c.strokeStyle=col; c.lineWidth=2; c.beginPath(); let st=false;
+      for(const p of B){ const xx=x+w-(t1-p.t)/span*w; if(xx<x) continue; let yy=mid-Math.max(-ymax*1.05,Math.min(ymax*1.05,p[key]))*sc;
+        if(!p.ok && key!=='x' && key!=='vx' && key!=='ax'){ st=false; continue; }
+        st?c.lineTo(xx,yy):c.moveTo(xx,yy); st=true; }
+      c.stroke(); c.lineWidth=1; }
+    c.fillStyle='#4a5366'; c.font='bold 11px system-ui'; c.textAlign='left'; c.textBaseline='top'; c.fillText(label, x+4, y+3);
+  },
+  draw(dt){
+    const c=this.ctx, W=this.W, H=this.Hpx; if(!W || H<140) return;
+    c.setTransform(this.dpr,0,0,this.dpr,0,0); c.clearRect(0,0,W,H);
+    const gr=c.createLinearGradient(0,0,0,H); gr.addColorStop(0,'#eef1f7'); gr.addColorStop(1,'#ffffff'); c.fillStyle=gr; c.fillRect(0,0,W,H);
+    const L=this.level, harm=L>=4, st=this.stage, show5=L===5 && st==='show', r=this.r;
+    const ok = this.ok || show5, w = show5 ? this.w0 : this.w;
+    let th = this.th, ws = this.wsign;
+    if(show5){ th=this.w0*this.simT; ws=this.w0; }
+    const hudW=136, areaW=W-hudW-16;
+    const topH=Math.max(150, Math.min(240, H*(harm?0.40:0.46)));
+    const R=Math.max(36, Math.min(areaW/2-14, (topH-44)/2));
+    const cx=8+areaW/2, cy=30+R;
+    // çember ve kol
+    c.strokeStyle='#b9c3d6'; c.setLineDash([4,4]); c.lineWidth=1.5; c.beginPath(); c.arc(cx,cy,R,0,7); c.stroke(); c.setLineDash([]); c.lineWidth=1;
+    const px=cx+R*Math.cos(th), py=cy-R*Math.sin(th);
+    c.strokeStyle=ok?'#e0a050':'#d6dbe5'; c.lineWidth=7; c.lineCap='round'; c.beginPath(); c.moveTo(cx,cy); c.lineTo(px,py); c.stroke(); c.lineCap='butt'; c.lineWidth=1;
+    c.fillStyle='#1d2433'; c.beginPath(); c.arc(cx,cy,5,0,7); c.fill();
+    c.fillStyle='#6b7385'; c.font='10.5px system-ui'; c.textAlign='center'; c.textBaseline='top'; c.fillText('omuz', cx, cy+6);
+    // r etiketi
+    const mx=cx+(px-cx)*0.42, my=cy+(py-cy)*0.42, nx=-Math.sin(th), ny=-Math.cos(th), sgn=ny>0?-1:1;
+    c.fillStyle='#7a4a1a'; c.font='bold 11px system-ui'; c.textBaseline='middle'; c.fillText(`r = ${fmt(r,2)} m`, mx+nx*16*sgn, my+ny*16*sgn);
+    // telefon
+    c.save(); c.translate(px,py); c.rotate(-th); c.fillStyle='#1d2433'; G4.rr(c,-7,-11,14,22,3); c.fill(); c.fillStyle=ok?'#7fb3ff':'#9aa3b5'; G4.rr(c,-5,-8,10,16,2); c.fill(); c.restore();
+    // oklar
+    if(ok && this.arrows && !(harm && st==='ask')){
+      const d = ws>=0 ? 1 : -1, tx=-Math.sin(th)*d, ty=-Math.cos(th)*d;      // teğet (ekran koordinatı)
+      const vl=Math.min(R*1.3, (w*r)/6*R*1.1), al=Math.min(R*0.92, (w*w*r)/40*R);
+      this.arrow(c, px, py, px+tx*vl, py+ty*vl, '#14b04b');
+      this.arrow(c, px, py, px+(cx-px)/R*al, py+(cy-py)/R*al, '#8e44ad');
+      if(!harm){ c.font='bold 11px system-ui'; c.textAlign='center'; c.textBaseline='middle';
+        c.fillStyle='#14b04b'; c.fillText('v', px+tx*(vl+10), py+ty*(vl+10)); }
+    }
+    c.fillStyle='#4a5366'; c.font='11px system-ui'; c.textAlign='left'; c.textBaseline='top';
+    c.fillText(this.plane==='h' ? 'üstten görünüş' : 'yandan görünüş', 8, 6);
+    if(!harm || st==='spin'){ c.fillText(`tur: ${fmt(this.turns,1)}`, 8, 20); }
+    if(this.arrows && !(harm && st==='ask')){ c.font='bold 11px system-ui'; c.fillStyle='#14b04b'; c.fillText('➜ hız', 8, harm&&st!=='spin'?20:34);
+      c.fillStyle='#8e44ad'; c.fillText('➜ ivme', 50, harm&&st!=='spin'?20:34); }
+    if(!harm && this.aMok && this.ok){ c.fillStyle='#8e44ad'; c.textAlign='left'; c.textBaseline='bottom';
+      c.fillText(`ivmeölçer: ${fmt(this.aM,1)} m/s²`, 8, topH-2); }
+    let y=topH+4;
+
+    // gölge ekseni (seviye 4–5)
+    if(harm){
+      const ys=cy+R+16; y=ys+30;
+      c.strokeStyle='#4a5366'; c.lineWidth=1.5; c.beginPath(); c.moveTo(cx-R-10,ys); c.lineTo(cx+R+10,ys); c.stroke(); c.lineWidth=1;
+      c.fillStyle='#4a5366'; c.font='10px system-ui'; c.textAlign='center'; c.textBaseline='top';
+      [[-1,'−r'],[0,'0'],[1,'+r']].forEach(([k,lb])=>{ c.fillRect(cx+k*R-0.5, ys-4, 1, 8); c.fillText(lb, cx+k*R, ys+5); });
+      if(st==='ask'){ c.fillStyle='#8a93a6'; c.font='bold 16px system-ui'; c.textBaseline='bottom'; c.fillText('gölge ?', cx, ys-4); }
+      else {
+        const sx=cx+R*Math.cos(th);
+        c.strokeStyle='rgba(29,36,51,.35)'; c.setLineDash([3,3]); c.beginPath(); c.moveTo(px,py); c.lineTo(sx,ys); c.stroke(); c.setLineDash([]);
+        c.fillStyle='#d23a2f'; c.beginPath(); c.arc(sx,ys,7,0,7); c.fill();
+        if(show5 && this.arrows){
+          const vx=-ws*r*Math.sin(th), ax=-ws*ws*r*Math.cos(th), vl=R*1.1/6, al=R/40;
+          this.arrow(c, sx, ys-12, sx+Math.max(-R*1.4,Math.min(R*1.4,vx*vl*1.1/1)), ys-12, '#14b04b', 2.5);
+          this.arrow(c, sx, ys+12, sx+Math.max(-R,Math.min(R,ax*al)), ys+12, '#8e44ad', 2.5);
+        }
+      }
+    }
+
+    // ipucu
+    const hn=this.hint(); c.font='bold 14px system-ui'; c.fillStyle=hn.c; c.textAlign='center'; c.textBaseline='top';
+    let hs=hn.s; while(c.measureText(hs).width>W-16 && hs.length>10) hs=hs.slice(0,-2); if(hs!==hn.s) hs+='…';
+    c.fillText(hs, W/2, y); y+=22;
+    const bx=10, bw=W-20;
+
+    if(L<=2){
+      for(let i=0;i<3;i++){ const rc=this.recs[i], xx=bx+bw*(i+0.5)/3;
+        c.fillStyle = rc ? LEVEL_COLORS[L-1] : '#e3e7ef'; c.beginPath(); c.arc(xx-44, y+9, 9, 0, 7); c.fill();
+        c.fillStyle=rc?'#fff':'#8a93a6'; c.font='bold 11px system-ui'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(i+1, xx-44, y+9);
+        c.fillStyle='#1d2433'; c.font='12px system-ui'; c.textAlign='left';
+        c.fillText(rc ? (L===1?`v=${fmt(rc.v,2)}`:`a=${fmt(rc.a,1)}`) : '—', xx-31, y+9); }
+      const prog = this.stab.length ? Math.min(1,(performance.now()/1000-this.stabStart)/1.5) : 0;
+      c.fillStyle='#e3e7ef'; c.fillRect(bx, y+24, bw, 5); c.fillStyle='#14b04b'; c.fillRect(bx, y+24, bw*prog, 5);
+      y+=38;
+    } else if(L===3 && this.target){
+      const t=this.target, vmax=t.val*2, X=v=>bx+Math.min(1,Math.max(0,v/vmax))*bw, gy=y+12;
+      c.fillStyle='#4a5366'; c.font='11px system-ui'; c.textAlign='left'; c.textBaseline='bottom'; c.fillText(t.k==='v'?'çizgisel hız v (m/s)':'merkezcil ivme a (m/s²)', bx, gy-3);
+      c.fillStyle='#e3e7ef'; c.fillRect(bx, gy, bw, 8);
+      c.fillStyle='rgba(20,176,75,.45)'; c.fillRect(X(t.val*(1-this.tol)), gy-2, X(t.val*(1+this.tol))-X(t.val*(1-this.tol)), 12);
+      c.fillStyle='#14b04b'; c.fillRect(X(t.val)-1, gy-4, 2, 16);
+      if(this.ok){ const vx=X(t.k==='v'?this.v():this.a()); c.fillStyle='#d23a2f'; c.beginPath(); c.moveTo(vx,gy+9); c.lineTo(vx-6,gy+18); c.lineTo(vx+6,gy+18); c.fill(); }
+      c.fillStyle='#6b7385'; c.textAlign='right'; c.fillText(fmt(vmax,t.k==='v'?1:0), bx+bw, gy-3);
+      const p=Math.min(1, this.hold/this.holdNeed);
+      c.fillStyle='#e3e7ef'; c.fillRect(bx, gy+24, bw, 6); c.fillStyle='#e3a008'; c.fillRect(bx, gy+24, bw*(this.solved?1:p), 6);
+      c.fillStyle='#4a5366'; c.font='10.5px system-ui'; c.textAlign='right'; c.textBaseline='top';
+      c.fillText(`hedefte kal: ${fmt(this.solved?this.holdNeed:this.hold,1)} / ${fmt(this.holdNeed,1)} s`, bx+bw, gy+32);
+      y+=56;
+    }
+
+    // zaman grafikleri
+    const rest=H-y-16; if(rest<50) return;
+    if(L<=3){
+      const h2=Math.min(90,(rest-8)/2), vmx=Math.max(3, ...this.buf.map(p=>p.v))*1.1, amx=Math.max(20, ...this.buf.map(p=>p.a))*1.1;
+      const lv = L===3&&this.target&&this.target.k==='v' ? [[this.target.val,'#14b04b',true,'hedef']] : [];
+      const la = L===3&&this.target&&this.target.k==='a' ? [[this.target.val,'#8e44ad',true,'hedef']] : [];
+      this.strip(c, bx, y, bw, h2, 'v', vmx, '#14b04b', 'v – t (son 6 s)', false, lv);
+      this.strip(c, bx, y+h2+8, bw, h2, 'a', amx, '#8e44ad', 'a – t (son 6 s)', false, la);
+    } else if(st==='ask'){
+      c.fillStyle='#8a93a6'; c.font='13px system-ui'; c.textAlign='center'; c.textBaseline='top';
+      c.fillText('Grafikler tahmininden sonra açılacak', W/2, y+10);
+    } else if(L===4 || !show5){
+      const h1=Math.min(110, rest);
+      this.strip(c, bx, y, bw, h1, 'x', r*1.15, '#d23a2f', 'gölgenin konumu x – t', true, [[r,'#6b7385',true,'±r']]);
+    } else {
+      const h2=Math.min(95,(rest-8)/2), vm=this.w0*r, am=this.w0*this.w0*r, p=this.pred||{};
+      const lv=[[vm,'#14b04b',false,`v_max = ωr = ${fmt(vm,2)}`]], la=[[am,'#8e44ad',false,`a_max = ω²r = ${fmt(am,1)}`]];
+      if(p.v!=null) lv.push([p.v,'#e3a008',true,`tahmin ${fmt(p.v,2)}`]);
+      if(p.a!=null) la.push([p.a,'#e3a008',true,`tahmin ${fmt(p.a,1)}`]);
+      this.strip(c, bx, y, bw, h2, 'vx', Math.max(vm, p.v||0)*1.2, '#14b04b', 'gölgenin hızı v – t (m/s)', true, lv);
+      this.strip(c, bx, y+h2+8, bw, h2, 'ax', Math.max(am, p.a||0)*1.2, '#8e44ad', 'gölgenin ivmesi a – t (m/s²)', true, la);
+    }
+  },
+
+  /* ----- grafik + tablo ----- */
+  renderTable(){
+    $('#tbody5').innerHTML=this.trials.map((p,i)=>`<tr><td>${i+1}</td><td>${fmt(p.w,2)}</td><td>${fmt(2*Math.PI/p.w,2)}</td><td>${fmt(p.v,2)}</td><td>${fmt(p.a,1)}</td><td>${p.aM!=null?fmt(p.aM,1):'–'}</td><td>${p.lvl}</td></tr>`).join('')
+      || '<tr><td colspan="7" style="text-align:center;color:#888">Henüz ölçüm yok</td></tr>';
+  },
+  drawGraph(){
+    const cv=$('#gcv5'), rc=cv.getBoundingClientRect(), d=this.dpr||1; if(!rc.width) return; cv.width=rc.width*d; cv.height=rc.height*d;
+    const c=cv.getContext('2d'); c.setTransform(d,0,0,d,0,0); const W=rc.width,H=rc.height; c.clearRect(0,0,W,H);
+    const m=this.gmode;
+    const pts=this.trials.filter(p=>m!=='am'||p.aM!=null).map(p=>({x: m==='vw'?p.w : m==='aw2'?p.w*p.w : p.a, y: m==='vw'?p.v : m==='aw2'?p.a : p.aM, lvl:p.lvl, r:p.r}));
+    const xmax = Math.max(m==='vw'?8:m==='aw2'?50:40, ...pts.map(p=>p.x))*1.08;
+    const ymax = Math.max(m==='vw'?5:40, ...pts.map(p=>p.y))*1.08;
+    const Lm=44,R=10,T=12,B=34,pw=W-Lm-R,ph=H-T-B, sx=x=>Lm+Math.min(x,xmax)/xmax*pw, sy=y=>T+ph-Math.min(Math.max(y,0),ymax)/ymax*ph;
+    c.font='11px system-ui'; c.fillStyle='#556';
+    const xs=G.niceStep(xmax/6), ys=G.niceStep(ymax/5);
+    c.textAlign='center'; c.textBaseline='top';
+    for(let x=0;x<=xmax+1e-9;x+=xs){ c.strokeStyle='#eef'; c.beginPath(); c.moveTo(sx(x),T); c.lineTo(sx(x),T+ph); c.stroke(); c.fillText(fmt(x,xs<1?1:0),sx(x),T+ph+4); }
+    c.textAlign='right'; c.textBaseline='middle';
+    for(let y=0;y<=ymax+1e-9;y+=ys){ c.strokeStyle='#eef'; c.beginPath(); c.moveTo(Lm,sy(y)); c.lineTo(Lm+pw,sy(y)); c.stroke(); c.fillText(fmt(y,ys<1?1:0),Lm-5,sy(y)); }
+    c.strokeStyle='#556'; c.strokeRect(Lm,T,pw,ph);
+    c.textAlign='center'; c.textBaseline='bottom';
+    c.fillText(m==='vw'?'açısal hız ω (rad/s)':m==='aw2'?'ω² (rad²/s²)':'hesaplanan a = ω²r (m/s²)',Lm+pw/2,H-1);
+    c.save(); c.translate(11,T+ph/2); c.rotate(-Math.PI/2); c.textBaseline='middle';
+    c.fillText(m==='vw'?'çizgisel hız v (m/s)':m==='aw2'?'merkezcil ivme a (m/s²)':'ivmeölçer a (m/s²)',0,0); c.restore();
+    const k = m==='am' ? 1 : this.r;
+    c.strokeStyle='#3f6fb5'; c.lineWidth=2; c.beginPath(); c.moveTo(sx(0),sy(0)); c.lineTo(sx(xmax),sy(k*xmax)); c.stroke(); c.lineWidth=1;
+    c.fillStyle='#3f6fb5'; c.textAlign='left'; c.textBaseline='top'; c.font='12px system-ui';
+    c.fillText(m==='vw'?`v = ω·r (eğim r = ${fmt(this.r,2)} m)`:m==='aw2'?`a = ω²·r (eğim r = ${fmt(this.r,2)} m)`:'eşitlik doğrusu: ölçülen = hesaplanan', Lm+6, T+4);
+    pts.forEach(p=>{ c.fillStyle=LEVEL_COLORS[p.lvl-1]; c.beginPath(); c.arc(sx(p.x),sy(p.y),4.5,0,7); c.fill(); });
+    if(!pts.length){ c.fillStyle='#999'; c.textAlign='center'; c.textBaseline='middle';
+      c.fillText(m==='am'?'İvmeölçer verisi olan kayıt yok':'Kayıt yaptıkça noktalar burada belirecek', Lm+pw/2, T+ph/2); }
+  }
+};
 G4.init();
+G5.init();
 </script>
 </body>
 </html>
