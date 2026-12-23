@@ -7,8 +7,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>PES v5 – Physics Education Simulation</title>
-<meta name="claude:search" content="Telefon için fizik eğitim oyunu: açılış ekranı, beş oyunluk seviye haritası, serbest düşme ve eğik düzlemde kayan cisim deneyleri. Sürüm 2: eğik düzlem oyunu telefon masada düzken yatay düzlemle başlar; telefonun kısa kenarı kaldırıldıkça düzlem eğilir, sürtünmesiz yüzeyde cisim a = g·sinθ ile kayar, sürtünmeli yüzeyde kayma açısından μ = tanθ bulunur. Öğrenci topu ekranda bir yüksekliğe sürükleyip bırakır; düşme süresi, çarpma hızı, stroboskop izi ve h–t grafikleri görünür. Ekran yüksekliği metre olarak ölçeklenir, beş zorluk seviyesi vardır. Sürüm 3: ses dalgaları oyunu eklendi; telefon sağa-sola sallanınca ivmeölçerden salınım frekansı ve genliği ölçülür, hoparlörden frekansı ve şiddeti buna göre değişen ses çalar, osiloskopta dalga görünür. Sürüm 4: ışığın dalga karakteri oyunu eklendi; telefon sallanınca salınım frekansı ekrandaki ışık panelinin rengini (kırmızıdan mora), genliği parlaklığını belirler; tayf şeridi, dalga boyu ve ışık frekansı gösterilir. Sürüm 5: çembersel hareket oyunu eklendi; öğrenci telefonu elinde tutup kolunu yatay ya da düşey düzlemde döndürür, jiroskop açısal hızı ölçer, çizgisel hız v = ω·r ve merkezcil ivme a = ω²·r gösterilir; son seviyelerde dönen noktanın gölgesiyle basit harmonik hareketin çembersel hareketin izdüşümü olduğu, hız ve ivmenin en büyük değerleri tahminle keşfedilir.">
+<title>PES v7 – Physics Education Simulation</title>
+<meta name="claude:search" content="Telefon için fizik eğitim oyunu: açılış ekranı, beş oyunluk seviye haritası, serbest düşme ve eğik düzlemde kayan cisim deneyleri. Sürüm 2: eğik düzlem oyunu telefon masada düzken yatay düzlemle başlar; telefonun kısa kenarı kaldırıldıkça düzlem eğilir, sürtünmesiz yüzeyde cisim a = g·sinθ ile kayar, sürtünmeli yüzeyde kayma açısından μ = tanθ bulunur. Öğrenci topu ekranda bir yüksekliğe sürükleyip bırakır; düşme süresi, çarpma hızı, stroboskop izi ve h–t grafikleri görünür. Ekran yüksekliği metre olarak ölçeklenir, beş zorluk seviyesi vardır. Sürüm 3: ses dalgaları oyunu eklendi; telefon sağa-sola sallanınca ivmeölçerden salınım frekansı ve genliği ölçülür, hoparlörden frekansı ve şiddeti buna göre değişen ses çalar, osiloskopta dalga görünür. Sürüm 4: ışığın dalga karakteri oyunu eklendi; telefon sallanınca salınım frekansı ekrandaki ışık panelinin rengini (kırmızıdan mora), genliği parlaklığını belirler; tayf şeridi, dalga boyu ve ışık frekansı gösterilir. Sürüm 5: çembersel hareket oyunu eklendi; öğrenci telefonu elinde tutup kolunu yatay ya da düşey düzlemde döndürür, jiroskop açısal hızı ölçer, çizgisel hız v = ω·r ve merkezcil ivme a = ω²·r gösterilir; son seviyelerde dönen noktanın gölgesiyle basit harmonik hareketin çembersel hareketin izdüşümü olduğu, hız ve ivmenin en büyük değerleri tahminle keşfedilir. Sürüm 7: serbest düşme oyununda telefon dik ve hareketsiz tutulunca ivmeölçerden yerel yerçekimi ivmesi g ölçülür ve Seviye 1–4’te bu değer kullanılır; sallayarak bırakma kaldırıldı.">
 <style>
 :root{
   --blue:#3f6fb5; --blue-d:#2c5290; --ink:#1d2433; --muted:#6b7385; --bg:#f6f7fb; --card:#fff;
@@ -140,7 +140,7 @@ th:first-child,td:first-child{text-align:left}
 
 <!-- ================= 1) AÇILIŞ EKRANI ================= -->
 <section id="splash" class="screen active">
-  <div class="titlebar">Physics Education Simulation <span style="color:#3f6fb5">v5</span></div>
+  <div class="titlebar">Physics Education Simulation <span style="color:#3f6fb5">v7</span></div>
   <div class="stage" id="splashStage">
     <div class="q">Kedi nasıl dört ayak üstüne düşer?</div>
     <div class="k">Fizik yasaları doğayı anlamak için bir kılavuzdur.</div>
@@ -211,8 +211,7 @@ th:first-child,td:first-child{text-align:left}
   <div class="sheet" id="setSheet"><div class="in set">
     <h3>Ayarlar</h3>
     <label>Yerçekimi ivmesi (Seviye 1–4)
-      <select id="gSel"><option value="10">g = 10 m/s²</option><option value="9.81">g = 9,81 m/s²</option></select></label>
-    <label>Telefonu sallayınca bırak <input type="checkbox" id="shakeChk" checked></label>
+      <select id="gSel"><option value="olc" selected>Telefondan ölç</option><option value="10">g = 10 m/s²</option><option value="9.81">g = 9,81 m/s²</option></select></label>
     <label>Dik tutma zorunlu <input type="checkbox" id="uprightChk" checked></label>
     <label>Stroboskop izi bırak <input type="checkbox" id="traceChk" checked></label>
     <label>Çarpmada titreşim <input type="checkbox" id="vibChk" checked></label>
@@ -479,6 +478,7 @@ th:first-child,td:first-child{text-align:left}
    Sürüm 3: Oyun 3 – ses dalgaları (salınım frekansı → ses frekansı, genlik → şiddet)
    Sürüm 4: Oyun 4 – ışığın dalga karakteri (salınım frekansı → renk, genlik → parlaklık)
    Sürüm 5: Oyun 5 – çembersel hareket (jiroskop ω → v = ω·r, a = ω²·r) ve izdüşümü basit harmonik hareket
+   Sürüm 7: Oyun 1 – g telefonun ivmeölçerinden ölçülür (dik + hareketsiz, ~1,5 s ortalama); sallayarak bırakma kaldırıldı
    ===================================================================== */
 
 /* ---------- yardımcılar ---------- */
@@ -577,10 +577,10 @@ function drawMap(){
 }
 
 /* =====================================================================
-   SENSÖRLER: yönelim (dik tutma) + ivmeölçer (sallayınca bırakma)
+   SENSÖRLER: yönelim (dik tutma) + ivmeölçer (Oyun 1: yerel g ölçümü)
    ===================================================================== */
 const Sensors = {
-  beta:null, gamma:null, has:false, lastShake:0, onShake:null,
+  beta:null, gamma:null, has:false, motion:false, acc:[],
   async request(){
     try{
       if(typeof DeviceOrientationEvent!=='undefined' && DeviceOrientationEvent.requestPermission) await DeviceOrientationEvent.requestPermission();
@@ -592,11 +592,12 @@ const Sensors = {
     });
     window.addEventListener('devicemotion', e=>{
       const a = e.accelerationIncludingGravity; if(!a || a.x==null) return;
-      const m = Math.hypot(a.x, a.y, a.z);
-      // dinlenmede |a| ≈ 9,8 m/s²; belirgin sapma = sallama/titreşim
-      if(Math.abs(m-9.81) > 7 && performance.now()-this.lastShake > 1200){
-        this.lastShake = performance.now(); this.onShake && this.onShake();
-      }
+      // Yalnızca büyüklük kullanılır: |a| = √(ax²+ay²+az²). Tarayıcılar eksen yönü/işaretini
+      // farklı verebilir; büyüklük bundan etkilenmez. Telefon hareketsizken |a| = yerel g.
+      const m = Math.hypot(a.x, a.y, a.z); if(!isFinite(m)) return;
+      this.motion = true; const t = performance.now();
+      this.acc.push({t, m, up:this.upright()});
+      while(this.acc.length && t - this.acc[0].t > 3000) this.acc.shift();
     });
   },
   // Telefon dik: beta ≈ 90° (portre) ve yana yatıklık küçük
@@ -614,7 +615,7 @@ const PLANETS = [
   {n:'Jüpiter', g:24.79},{n:'Satürn', g:10.44},{n:'Neptün', g:11.15},{n:'Plüton', g:0.62},{n:'Titan', g:1.35}
 ];
 const LEVELS = [
-  {t:'Keşfet', d:'Topu parmağınla istediğin yüksekliğe sürükle, <b>BIRAK</b>’a bas (ya da topa dokun / telefonu salla). Farklı <b>3 yükseklik</b> dene; süre ve hızın h ile nasıl değiştiğini grafikte incele.'},
+  {t:'Keşfet', d:'Topu parmağınla istediğin yüksekliğe sürükle, <b>BIRAK</b>’a bas (ya da topa dokun). Farklı <b>3 yükseklik</b> dene; süre ve hızın h ile nasıl değiştiğini grafikte incele.'},
   {t:'Süreyi tahmin et', d:'Yüksekliği seç, düşme süresini <b>bırakmadan önce</b> tahmin et.'},
   {t:'Hedef süre', d:'Top tam hedef sürede yere düşmeli. Gereken yüksekliği hesapla ve topu oraya yerleştir.'},
   {t:'Hedef çarpma hızı', d:'Top yere hedef hızla çarpmalı. Gereken yüksekliği hesapla ve topu oraya yerleştir.'},
@@ -624,19 +625,79 @@ function starsFromErr(e){ return e<=0.03?3 : e<=0.07?2 : e<=0.15?1 : 0; }
 
 const G = {
   cv:null, ctx:null, W:0, Hpx:0, dpr:1,
-  H:20, h:15, gEarth:10, g:10, speed:1,
+  H:20, h:15, g:10, speed:1,
   phase:'ready', tStart:0, simT:0, tFall:0, vImpact:0, trace:[], barAng:0,
   level:1, target:null, planet:null, l1Heights:[], trials:[], gmode:'ht',
   noSensor:false, drag:null,
+  gMode:'olc', gMeas:null, gMeasFail:null, gBad:null, gMeasStart:0, gMeasHint:false,
 
   init(){
     this.cv = $('#cv'); this.ctx = this.cv.getContext('2d');
     new ResizeObserver(()=>this.resize()).observe($('#stageWrap'));
     this.bindUI(); this.buildChips(); this.setLevel(1);
-    Sensors.onShake = ()=>{ if($('#game1').classList.contains('active') && $('#shakeChk').checked) this.release('sallama'); };
     requestAnimationFrame(t=>this.loop(t));
   },
-  onShow(){ this.resize(); this.buildChips(); this.keepAwake(); },
+  onShow(){ this.resize(); this.buildChips(); this.keepAwake(); this.startGMeasure(); },
+
+  /* ----- yerel g ölçümü (Seviye 1–4) -----
+     Oyun 1 açılınca, telefon dik ve hareketsiz tutulduğunda ivmeölçerin
+     |a| değeri ~1,5 s boyunca ortalanır. Hareketsiz telefonda |a| = g.
+     Telefon oynarsa (std > 0,2 m/s²) ölçüm beklemeye devam eder. */
+  G_MIN:9.0, G_MAX:10.6, G_FALLBACK:9.81, G_WIN:1500, G_SD:0.2,
+  earthG(){
+    if(this.gMode==='10') return 10;
+    if(this.gMode==='9.81') return 9.81;
+    if(this.gMeas!=null) return this.gMeas;
+    if(this.gMeasFail) return this.G_FALLBACK;
+    return null;                                   // henüz ölçülüyor
+  },
+  get gEarth(){ const g = this.earthG(); return g==null ? this.G_FALLBACK : g; },
+  set gEarth(v){ /* v7: g, Ayarlar seçimi ve ölçümden gelir */ },
+  measuring(){ return this.gMode==='olc' && this.gMeas==null && !this.gMeasFail; },
+  startGMeasure(){
+    if(this.gMode!=='olc') return;
+    this.gMeas = null; this.gMeasFail = null; this.gBad = null; this.gMeasStart = performance.now(); this.gMeasHint = false;
+    if(this.level<5){ this.g = this.gEarth; this.reset(); }
+    this.renderTask();
+  },
+  failGMeasure(why){
+    this.gMeasFail = why;
+    if(this.level<5){ this.g = this.gEarth; this.reset(); if(this.level===3||this.level===4) this.newTarget(); }
+    this.renderTask();
+    toast(why==='aralik'
+      ? `Ölçülen değer (${fmt(this.gBad,2)} m/s²) beklenen aralıkta değil. g = 9,81 m/s² kullanılıyor; “Yeniden ölç” ile tekrar dene.`
+      : 'İvmeölçer okunamadı; g = 9,81 m/s² kullanılıyor.', 3600);
+  },
+  tickGMeasure(now){
+    if(!this.measuring() || !$('#game1').classList.contains('active')) return;
+    if(this.noSensor) return this.failGMeasure('sensor');
+    if(!Sensors.motion){ if(now - this.gMeasStart > 3000) this.failGMeasure('sensor'); return; }
+    if(this.phase!=='ready') return;
+    const needUp = $('#uprightChk').checked && Sensors.has;
+    const w = Sensors.acc.filter(a=>now - a.t <= this.G_WIN);
+    if(w.length < 15 || now - w[0].t < this.G_WIN*0.8) return;     // yeterli örnek yok
+    if(needUp && !w.every(a=>a.up)) return;                        // pencere boyunca dik değil
+    const n = w.length, mean = w.reduce((s,a)=>s+a.m,0)/n;
+    const sd = Math.sqrt(w.reduce((s,a)=>s+(a.m-mean)**2,0)/n);
+    const spike = w.some(a=>Math.abs(a.m-mean) > 3*this.G_SD);      // tek tük sarsıntı
+    if(sd > this.G_SD || spike){                                   // telefon hareket ediyor
+      if(!this.gMeasHint && now - this.gMeasStart > 6000){ this.gMeasHint = true;
+        toast('g ölçülüyor: telefonu bir yere dayayıp 2 saniye hareketsiz tut.', 3200); }
+      return; }
+    if(mean < this.G_MIN || mean > this.G_MAX){ this.gBad = mean; return this.failGMeasure('aralik'); }
+    this.gMeas = Math.round(mean*100)/100;                        // ekranda görülen değer = kullanılan değer
+    if(this.level<5){ this.g = this.gMeas; this.reset(); if(this.level===3||this.level===4) this.newTarget(); }
+    this.renderTask();
+    toast(`Ölçülen g = ${fmt(this.gMeas,2)} m/s²`, 2600);
+  },
+  gNote(){
+    if(this.gMode==='olc'){
+      if(this.gMeas!=null) return 'telefondan ölçüldü';
+      if(this.gMeasFail) return 'ölçülemedi, varsayılan';
+      return 'ölçülüyor…';
+    }
+    return 'Ayarlar’dan seçildi';
+  },
   async keepAwake(){ try{ if('wakeLock' in navigator && !this._wl) this._wl = await navigator.wakeLock.request('screen'); }catch(e){} },
 
   /* ----- geometri ----- */
@@ -666,7 +727,8 @@ const G = {
     $('#graphBtn').onclick = ()=>{ this.renderTable(); $('#graphSheet').classList.add('show'); this.drawGraph(); };
     $('#setBtn').onclick = ()=>$('#setSheet').classList.add('show');
     $('#clrBtn').onclick = ()=>{ this.trials = []; this.renderTable(); this.drawGraph(); };
-    $('#gSel').onchange = e=>{ this.gEarth = +e.target.value; if(this.level<5) this.g = this.gEarth; this.reset(); if(this.level>=3 && this.level<5) this.newTarget(); };
+    $('#gSel').onchange = e=>{ this.gMode = e.target.value; if(this.gMode==='olc' && this.gMeas==null) this.startGMeasure();
+      if(this.level<5) this.g = this.gEarth; this.reset(); if(this.level>=3 && this.level<5) this.newTarget(); else this.renderTask(); };
     $('#noSensorBtn').onclick = ()=>{ this.noSensor = true; };
     document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>b.closest('.sheet').classList.remove('show'));
     document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click', e=>{ if(e.target===s) s.classList.remove('show'); }));
@@ -726,7 +788,10 @@ const G = {
   },
   renderTask(){
     const L = LEVELS[this.level-1]; let h = `<b>Seviye ${this.level} – ${L.t}.</b> ${L.d}`;
-    const gTxt = this.level<5 ? ` <span style="color:#555">(g = ${fmt(this.g, this.g%1?2:0)} m/s²)</span>` : '';
+    const gTxt = this.level<5 ? (this.measuring()
+      ? ` <span style="color:#b45309">(g ölçülüyor: telefonu dik ve hareketsiz tut…)</span>`
+      : ` <span style="color:#555">(g = ${fmt(this.g, this.g%1?2:0)} m/s², ${this.gNote()})</span>`
+        + (this.gMode==='olc' ? ` <button class="btn ghost mini" id="gRe">Yeniden ölç</button>` : '')) : '';
     h += gTxt;
     if(this.level===2) h += `<div class="row">Tahminim: t = <input id="pred" inputmode="decimal" placeholder="?"> s</div>`;
     if(this.level===3) h += `<div class="row">🎯 Hedef süre: <b style="font-size:17px">${fmt(this.target)} s</b> <button class="btn ghost mini" id="nt">Yeni hedef</button></div>`;
@@ -735,6 +800,7 @@ const G = {
     $('#task').innerHTML = h;
     const nt = $('#nt'); if(nt) nt.onclick = ()=>{ this.reset(); this.newTarget(); };
     const gc = $('#gChk'); if(gc) gc.onclick = ()=>this.checkG();
+    const gr = $('#gRe'); if(gr) gr.onclick = ()=>this.startGMeasure();
   },
 
   /* ----- deney akışı ----- */
@@ -746,6 +812,7 @@ const G = {
   release(src){
     if(this.phase!=='ready') return;
     if(!this.canRelease()) return toast('Önce telefonu dik tut.');
+    if(this.level<5 && this.measuring()) return toast('g ölçülüyor: telefonu dik ve 1–2 saniye hareketsiz tut.');
     if(this.level===2){
       const p = parseNum(($('#pred')||{}).value);
       if(!(p>0)) { toast('Önce süre tahminini yaz.'); $('#pred') && $('#pred').focus(); return; }
@@ -817,7 +884,7 @@ const G = {
       this.barAng = Math.min(Math.PI/2, ((now-this.tStart)/1000)*14);
       if(this.simT >= this.tFall) this.land();
     } else if(this.phase==='landed'){ this.barAng = Math.PI/2; }
-    this.updHud(); this.updOrient(); this.draw();
+    this.tickGMeasure(now); this.updHud(); this.updOrient(); this.draw();
     requestAnimationFrame(t=>this.loop(t));
   },
   curY(){ if(this.phase==='ready') return this.h;
@@ -833,7 +900,8 @@ const G = {
     const o = $('#orient'), need = $('#uprightChk').checked && !this.noSensor;
     if(!Sensors.has){ o.textContent = '📱 sensör yok (dokunmatik mod)'; o.className=''; $('#tiltWarn').classList.remove('show'); return; }
     const up = Sensors.upright();
-    o.textContent = up ? `📱 dik ✓ (${Math.round(Sensors.beta)}°)` : `📱 eğik (${Math.round(Sensors.beta)}°)`;
+    o.textContent = (up ? `📱 dik ✓ (${Math.round(Sensors.beta)}°)` : `📱 eğik (${Math.round(Sensors.beta)}°)`)
+      + (this.level<5 && this.measuring() ? ' · g ölçülüyor…' : '');
     o.className = up ? '' : 'bad';
     $('#tiltWarn').classList.toggle('show', need && !up && this.phase==='ready');
   },
