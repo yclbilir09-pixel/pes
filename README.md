@@ -55,6 +55,13 @@ button{font:inherit;border:0;cursor:pointer}
 #map .node{cursor:pointer}
 #map .lbl{font-size:13px;fill:var(--ink)}
 #map .legend{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-size:12px;color:var(--muted);padding:4px 8px 8px}
+#mapTotal{display:none;margin:4px 12px 2px;padding:9px 12px;border-radius:12px;background:#fff8e1;border:1.5px solid var(--gold);text-align:center;font-size:15px;cursor:pointer}
+#mapTotal.show{display:block}
+#mapTotal b{font-size:19px}
+.fin{background:#fff8e1;border:1.5px solid var(--gold);border-radius:12px;padding:10px;margin:10px 0 4px;text-align:center;font-size:15px;line-height:1.4}
+.fin .big{font-size:28px;font-weight:800;color:#b07800}
+.fin .btn{margin-top:8px}
+.fintab td:last-child,.fintab th:last-child{white-space:nowrap}
 #map .legend i{display:inline-block;width:11px;height:11px;border-radius:50%;vertical-align:-1px;margin-right:4px}
 
 /* ---------- OYUN 1 ---------- */
@@ -140,7 +147,7 @@ th:first-child,td:first-child{text-align:left}
 
 <!-- ================= 1) AÇILIŞ EKRANI ================= -->
 <section id="splash" class="screen active">
-  <div class="titlebar">Physics Education Simulation <span style="color:#3f6fb5">v7</span></div>
+  <div class="titlebar">Physics Education Simulation <span style="color:#3f6fb5">v8</span></div>
   <div class="stage" id="splashStage">
     <div class="q">Kedi nasıl dört ayak üstüne düşer?</div>
     <div class="k">Fizik yasaları doğayı anlamak için bir kılavuzdur.</div>
@@ -154,6 +161,7 @@ th:first-child,td:first-child{text-align:left}
 <section id="map" class="screen">
   <div class="titlebar">Physics Education Simulation</div>
   <div class="stage"><svg id="mapSvg" viewBox="0 0 320 560"></svg></div>
+  <div id="mapTotal"></div>
   <div class="legend">
     <span><i style="background:var(--green)"></i>Seviye 1</span>
     <span><i style="background:var(--lvl2)"></i>2</span>
@@ -467,6 +475,7 @@ th:first-child,td:first-child{text-align:left}
   </div></div>
 </section>
 
+<div class="sheet" id="finSheet"><div class="in res" id="finIn"></div></div>
 <div class="toast" id="toast"></div>
 </div>
 
@@ -506,9 +515,51 @@ const Store = {
   save(){ try{ localStorage.setItem(this.key, JSON.stringify(this.data)); }catch(e){} },
   stars(game, lvl){ return (this.data[game]||{})[lvl] || 0; },
   setStars(game, lvl, s){ this.data[game] = this.data[game]||{}; if(s > (this.data[game][lvl]||0)){ this.data[game][lvl]=s; this.save(); } },
-  unlocked(game, lvl){ return lvl===1 || this.stars(game, lvl-1) > 0; }
+  unlocked(game, lvl){ return lvl===1 || this.stars(game, lvl-1) > 0; },
+  /* v8: toplam yıldız. Her aşamanın EN İYİ sonucu sayılır (setStars yalnızca daha yüksek yıldızı kaydeder). */
+  gameStars(game){ let t=0; for(let l=1;l<=5;l++) t += Math.min(3, Math.max(0, this.stars(game,l)|0)); return t; },
+  gameDone(game){ for(let l=1;l<=5;l++) if(!(this.stars(game,l)>0)) return false; return true; },
+  total(){ return GAMES.reduce((t,g)=>t+this.gameStars(g.sid||g.id), 0); },
+  maxTotal(){ return GAMES.length*5*3; },   // 5 oyun × 5 aşama × 3 yıldız = 75
+  doneCount(){ let n=0; GAMES.forEach(g=>{ for(let l=1;l<=5;l++) if(this.stars(g.sid||g.id,l)>0) n++; }); return n; },
+  allDone(){ return GAMES.every(g=>this.gameDone(g.sid||g.id)); }
 };
 Store.load();
+
+/* v8: tüm aşamalar bitince toplam yıldız / 75 */
+const Finale = {
+  justDone:false,
+  // sonuç paneline (tüm aşamalar bittiyse) toplam yıldız kutusunu ekler
+  note(sel){
+    if(!Store.allDone()) return;
+    const box=document.createElement('div'); box.className='fin';
+    box.innerHTML = (this.justDone ? '🎉 <b>Tebrikler! Tüm aşamaları tamamladın.</b><br>' : '')
+      + `Toplam yıldızın: <span class="big">${Store.total()} / ${Store.maxTotal()}</span> ★`
+      + '<br><button class="btn ghost finOpen">Oyunlara göre gör</button>';
+    const inEl=$(sel), b=inEl.querySelector('.btns'); inEl.insertBefore(box, b);
+    box.querySelector('.finOpen').onclick=()=>this.open();
+    this.justDone=false;
+  },
+  open(){
+    const rows = GAMES.map(g=>`<tr><td>Oyun ${g.id} · ${g.name}</td><td>${Store.gameStars(g.sid||g.id)} / 15 ★</td></tr>`).join('');
+    $('#finIn').innerHTML = `<h3>Toplam yıldız</h3>
+      <div class="stars" style="font-size:30px">${Store.total()} / ${Store.maxTotal()} ★</div>
+      <table class="fintab"><tr><th>Oyun</th><th>Yıldız</th></tr>${rows}</table>
+      <p style="font-size:13.5px;color:var(--muted)">Bir aşamayı tekrar oynayabilirsin. Her aşamada en iyi sonucun sayılır; daha çok yıldız alırsan toplamın artar.</p>
+      <div class="btns"><button class="btn" id="finClose">Kapat</button></div>`;
+    $('#finSheet').classList.add('show');
+    $('#finClose').onclick=()=>$('#finSheet').classList.remove('show');
+  },
+  // harita ekranındaki kart
+  mapCard(){
+    const c=$('#mapTotal'); if(!c) return;
+    if(!Store.allDone()){ c.classList.remove('show'); c.innerHTML=''; return; }
+    c.innerHTML = `🏆 Tüm aşamalar tamam · Toplam yıldız: <b>${Store.total()} / ${Store.maxTotal()}</b> ★`;
+    c.classList.add('show'); c.onclick=()=>this.open();
+  }
+};
+{ const _set = Store.setStars.bind(Store);
+  Store.setStars = function(game, lvl, s){ const before=this.allDone(); _set(game, lvl, s); if(!before && this.allDone()) Finale.justDone=true; }; }
 
 /* ---------- özgün vektör kedi çizimi ---------- */
 function catSVG(){
@@ -570,6 +621,7 @@ function drawMap(){
       <text class="lbl" x="${tx}" y="${ty+16}">${g.name}</text></g>`;
   });
   svg.innerHTML = h;
+  Finale.mapCard();
   svg.querySelectorAll('.node').forEach(n=>n.addEventListener('click', ()=>{
     const id = +n.dataset.g;
     if(id===1) show('game1'); else if(id===2) show('game2'); else if(id===3) show('game3'); else if(id===4) show('game4'); else if(id===5) show('game5'); else toast(`Oyun ${id} bir sonraki aşamada eklenecek.`);
@@ -868,7 +920,7 @@ const G = {
       <div class="btns"><button class="btn ghost" id="rAgain">Tekrar dene</button>
       ${pass&&!last?'<button class="btn" id="rNext">Sonraki seviye ›</button>':''}
       ${pass&&last?'<button class="btn" id="rMap">Haritaya dön</button>':''}</div>`;
-    $('#resSheet').classList.add('show');
+    $('#resSheet').classList.add('show'); Finale.note('#resIn');
     const close = ()=>$('#resSheet').classList.remove('show');
     $('#rAgain').onclick = ()=>{ close(); this.reset(); if(L===3||L===4) this.newTarget(); if(newPlanet) this.setLevel(5); };
     if($('#rNext')) $('#rNext').onclick = ()=>{ close(); this.setLevel(L+1); };
@@ -1225,7 +1277,7 @@ const G2 = {
     $('#resIn2').innerHTML=`<h3>${pass?'Tebrikler!':'Biraz daha yaklaş!'}</h3><div class="stars">${st}</div><p>${html}</p>
       <div class="btns"><button class="btn ghost" id="r2a">Tekrar dene</button>
       ${pass&&!last?'<button class="btn" id="r2n">Sonraki seviye ›</button>':''}${pass&&last?'<button class="btn" id="r2m">Haritaya dön</button>':''}</div>`;
-    $('#resSheet2').classList.add('show'); const close=()=>$('#resSheet2').classList.remove('show');
+    $('#resSheet2').classList.add('show'); Finale.note('#resIn2'); const close=()=>$('#resSheet2').classList.remove('show');
     $('#r2a').onclick=()=>{ close(); this.reset(); if(L===3) this.newTarget(); if(reroll||L===5) this.setLevel(L); };
     if($('#r2n')) $('#r2n').onclick=()=>{ close(); this.setLevel(L+1); };
     if($('#r2m')) $('#r2m').onclick=()=>{ close(); show('map'); };
@@ -1684,7 +1736,7 @@ const G3 = {
       <div class="btns"><button class="btn ghost" id="rAgain3">Tekrar dene</button>
       ${pass&&!last?'<button class="btn" id="rNext3">Sonraki seviye ›</button>':''}
       ${pass&&last?'<button class="btn" id="rMap3">Haritaya dön</button>':''}</div>`;
-    $('#resSheet3').classList.add('show');
+    $('#resSheet3').classList.add('show'); Finale.note('#resIn3');
     const close=()=>$('#resSheet3').classList.remove('show');
     $('#rAgain3').onclick=()=>{ close(); L<=2 ? this.setLevel(L) : this.newTarget(); };
     if($('#rNext3')) $('#rNext3').onclick=()=>{ close(); this.setLevel(L+1); };
@@ -2110,7 +2162,7 @@ const G4 = {
       <div class="btns"><button class="btn ghost" id="rAgain4">Tekrar dene</button>
       ${pass&&!last?'<button class="btn" id="rNext4">Sonraki seviye ›</button>':''}
       ${pass&&last?'<button class="btn" id="rMap4">Haritaya dön</button>':''}</div>`;
-    $('#resSheet4').classList.add('show');
+    $('#resSheet4').classList.add('show'); Finale.note('#resIn4');
     const close=()=>$('#resSheet4').classList.remove('show');
     $('#rAgain4').onclick=()=>{ close(); L<=2 ? this.setLevel(L) : this.newTarget(); };
     if($('#rNext4')) $('#rNext4').onclick=()=>{ close(); this.setLevel(L+1); };
@@ -2704,7 +2756,7 @@ const G5 = {
       <div class="btns"><button class="btn ghost" id="rAgain5">Tekrar dene</button>
       ${pass&&!last?'<button class="btn" id="rNext5">Sonraki seviye ›</button>':''}
       ${pass&&last?'<button class="btn" id="rMap5">Haritaya dön</button>':''}</div>`;
-    $('#resSheet5').classList.add('show');
+    $('#resSheet5').classList.add('show'); Finale.note('#resIn5');
     const close=()=>$('#resSheet5').classList.remove('show');
     $('#rAgain5').onclick=()=>{ close(); L===3 ? this.newTarget() : this.setLevel(L); };
     if($('#rNext5')) $('#rNext5').onclick=()=>{ close(); this.setLevel(L+1); };
