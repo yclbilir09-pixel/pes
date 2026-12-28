@@ -7,8 +7,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>PES v7 – Physics Education Simulation</title>
-<meta name="claude:search" content="Telefon için fizik eğitim oyunu: açılış ekranı, beş oyunluk seviye haritası, serbest düşme ve eğik düzlemde kayan cisim deneyleri. Sürüm 2: eğik düzlem oyunu telefon masada düzken yatay düzlemle başlar; telefonun kısa kenarı kaldırıldıkça düzlem eğilir, sürtünmesiz yüzeyde cisim a = g·sinθ ile kayar, sürtünmeli yüzeyde kayma açısından μ = tanθ bulunur. Öğrenci topu ekranda bir yüksekliğe sürükleyip bırakır; düşme süresi, çarpma hızı, stroboskop izi ve h–t grafikleri görünür. Ekran yüksekliği metre olarak ölçeklenir, beş zorluk seviyesi vardır. Sürüm 3: ses dalgaları oyunu eklendi; telefon sağa-sola sallanınca ivmeölçerden salınım frekansı ve genliği ölçülür, hoparlörden frekansı ve şiddeti buna göre değişen ses çalar, osiloskopta dalga görünür. Sürüm 4: ışığın dalga karakteri oyunu eklendi; telefon sallanınca salınım frekansı ekrandaki ışık panelinin rengini (kırmızıdan mora), genliği parlaklığını belirler; tayf şeridi, dalga boyu ve ışık frekansı gösterilir. Sürüm 5: çembersel hareket oyunu eklendi; öğrenci telefonu elinde tutup kolunu yatay ya da düşey düzlemde döndürür, jiroskop açısal hızı ölçer, çizgisel hız v = ω·r ve merkezcil ivme a = ω²·r gösterilir; son seviyelerde dönen noktanın gölgesiyle basit harmonik hareketin çembersel hareketin izdüşümü olduğu, hız ve ivmenin en büyük değerleri tahminle keşfedilir. Sürüm 7: serbest düşme oyununda telefon dik ve hareketsiz tutulunca ivmeölçerden yerel yerçekimi ivmesi g ölçülür ve Seviye 1–4’te bu değer kullanılır; sallayarak bırakma kaldırıldı.">
+<title>PES v9 – Physics Education Simulation</title>
+<meta name="claude:search" content="Telefon için fizik eğitim oyunu: açılış ekranı, beş oyunluk seviye haritası, serbest düşme ve eğik düzlemde kayan cisim deneyleri. Sürüm 2: eğik düzlem oyunu telefon masada düzken yatay düzlemle başlar; telefonun kısa kenarı kaldırıldıkça düzlem eğilir, sürtünmesiz yüzeyde cisim a = g·sinθ ile kayar, sürtünmeli yüzeyde kayma açısından μ = tanθ bulunur. Öğrenci topu ekranda bir yüksekliğe sürükleyip bırakır; düşme süresi, çarpma hızı, stroboskop izi ve h–t grafikleri görünür. Ekran yüksekliği metre olarak ölçeklenir, beş zorluk seviyesi vardır. Sürüm 3: ses dalgaları oyunu eklendi; telefon sağa-sola sallanınca ivmeölçerden salınım frekansı ve genliği ölçülür, hoparlörden frekansı ve şiddeti buna göre değişen ses çalar, osiloskopta dalga görünür. Sürüm 4: ışığın dalga karakteri oyunu eklendi; telefon sallanınca salınım frekansı ekrandaki ışık panelinin rengini (kırmızıdan mora), genliği parlaklığını belirler; tayf şeridi, dalga boyu ve ışık frekansı gösterilir. Sürüm 5: çembersel hareket oyunu eklendi; öğrenci telefonu elinde tutup kolunu yatay ya da düşey düzlemde döndürür, jiroskop açısal hızı ölçer, çizgisel hız v = ω·r ve merkezcil ivme a = ω²·r gösterilir; son seviyelerde dönen noktanın gölgesiyle basit harmonik hareketin çembersel hareketin izdüşümü olduğu, hız ve ivmenin en büyük değerleri tahminle keşfedilir. Sürüm 7: serbest düşme oyununda telefon dik ve hareketsiz tutulunca ivmeölçerden yerel yerçekimi ivmesi g ölçülür ve Seviye 1–4’te bu değer kullanılır; sallayarak bırakma kaldırıldı. Sürüm 9: eğik düzlem oyununun 5. seviyesinde sarkan kütle 1 kg sabit, eğik düzlemdeki kutu 2 kg’dan başlar ve her yeni denemede 1 kg artar (6 kg’dan sonra 2 kg’a döner); kutu ortadan bırakılır, açıya göre aşağı kayar, yukarı çekilir ya da sürtünme yüzünden hiç kımıldamaz; öğrenci yönü ve ivmeyi tahmin eder.">
 <style>
 :root{
   --blue:#3f6fb5; --blue-d:#2c5290; --ink:#1d2433; --muted:#6b7385; --bg:#f6f7fb; --card:#fff;
@@ -147,7 +147,7 @@ th:first-child,td:first-child{text-align:left}
 
 <!-- ================= 1) AÇILIŞ EKRANI ================= -->
 <section id="splash" class="screen active">
-  <div class="titlebar">Physics Education Simulation <span style="color:#3f6fb5">v8</span></div>
+  <div class="titlebar">Physics Education Simulation <span style="color:#3f6fb5">v9</span></div>
   <div class="stage" id="splashStage">
     <div class="q">Kedi nasıl dört ayak üstüne düşer?</div>
     <div class="k">Fizik yasaları doğayı anlamak için bir kılavuzdur.</div>
@@ -1067,13 +1067,20 @@ const G = {
        Kayma koşulu: tanθ > μs      İvme: a = g(sinθ − μk cosθ)
    Seviye 3–5: açı KAYDIR anında sabitlenir (sürüm 1'deki gibi).
        a = g·(m₁ sinθ − μk m₁ cosθ − m₂) / (m₁ + m₂) ,  t = √(2L/a)
+   Sürüm 9 – Seviye 5 (ipli sistem): m₂ (sarkan) = 1 kg sabit, m₁ (eğik düzlemde) = 2,3,4,5,6 kg
+       (her yeni denemede +1 kg, 6'dan sonra 2'ye döner). μs = μk = μ (öğrenci tek μ bilir).
+       Kutu düzlemin ORTASINDAN bırakılır, L/2 yol alır (yön ekrandan önceden anlaşılmasın diye).
+       F = m₂g − m₁g sinθ  (artı: sarkan kütle kutuyu yukarı çeker),  fmax = μ m₁ g cosθ
+       |F| ≤ fmax  → hareket yok
+       F > fmax    → kutu YUKARI, sarkan kütle aşağı:  a = g(m₂ − m₁ sinθ − μ m₁ cosθ)/(m₁+m₂)
+       F < −fmax   → kutu AŞAĞI, sarkan kütle yukarı:  a = g(m₁ sinθ − m₂ − μ m₁ cosθ)/(m₁+m₂)
    ===================================================================== */
 const LEVELS2 = [
   {t:'Sürtünmesiz eğik düzlem', d:'Telefon masada düzken düzlem <b>yataydır</b>, kutu durur. Telefonun <b>kısa kenarlarından birini</b> yavaşça kaldır: düzlem eğik düzleme döner ve sürtünmesiz yüzeyde kutu en küçük eğimde bile kayar, <b>a = g·sinθ</b>. <b>3 farklı açıda</b> kaydır, sonra grafikte a – sinθ’ya bak. İstersen <b>TUT</b> ile kutuyu tutup açıyı ayarla, sonra <b>BIRAK</b>.'},
   {t:'Sürtünme ve kayma açısı', d:'Bu yüzey sürtünmeli. Telefonu düz konumdan <b>çok yavaş</b> kaldır: kutu bir açıya kadar durur, sonra kaymaya başlar. Bu kayma açısını (θk) oku, <b>μ = tan θk</b> ile sürtünme katsayısını hesapla ve birimini seç.'},
   {t:'Hedef süre', d:'Kutu tam hedef sürede alta ulaşmalı. Telefonun eğimini ayarla, sonra kaydır.'},
   {t:'Gizemli sürtünme', d:'Yüzeyin sürtünme katsayısı gizli. Ölçümlerinden <b>μ</b>’yü hesapla.'},
-  {t:'İpli sistem', d:'Kutular, makaradan sarkan bir kütleye iple bağlı. Kaydırmadan önce <b>ivmeyi tahmin et</b>.'},
+  {t:'İpli sistem', d:'Eğik düzlemdeki kutu (<b>m₁</b>), tepedeki makaradan sarkan <b>1 kg</b>’lık kütleye (<b>m₂</b>) iple bağlı. Kutu düzlemin <b>ortasından</b> bırakılır. Telefonla açıyı ayarla; kutunun <b>aşağı mı kayacağını</b>, sarkan kütle tarafından <b>yukarı mı çekileceğini</b> yoksa sürtünme yüzünden <b>hiç kımıldamayacağını</b> ve ivmeyi tahmin et, sonra KAYDIR. Her yeni denemede kutunun kütlesi <b>1 kg artar</b> (2 → 6 kg).'},
 ];
 const D2R = Math.PI/180;
 const G2 = {
@@ -1083,6 +1090,7 @@ const G2 = {
   phase:'ready', tStart:0, simT:0, tEnd:0, a:0, vEnd:0, trace:[], thRun:30,
   s:0, v:0, moving:false, held:false, tRun:0, sinInt:0, nextTr:0, thc:null, thcLast:null, lastNow:0,
   level:1, target:null, trials:[], l1Angles:[], gmode:'as', hide:false, hideMu:false,
+  M5:[2,3,4,5,6], m5i:0, dir:'down', pred:0, predDir:'',
 
   init(){
     this.cv=$('#cv2'); this.ctx=this.cv.getContext('2d');
@@ -1139,8 +1147,15 @@ const G2 = {
   },
   mainAction(){
     if(this.live()){ if(this.phase==='ready') this.held=!this.held; else this.reset(); return; }
+    if(this.level===5 && this.phase==='done'){ this.nextMass(); return; }
     this.phase==='ready'?this.release():this.reset();
   },
+  syncStack(){ const s=$('#stack2'); [...s.options].forEach(o=>{ if(+o.value>3) o.remove(); });
+    if(this.n>3){ const o=document.createElement('option'); o.textContent=this.n; s.appendChild(o); } s.value=this.n; },
+  /* v9: seviye 5'te her yeni denemede kutunun kütlesi 1 kg artar (2→6, sonra yine 2) */
+  nextMass(){ this.m5i=(this.m5i+1)%this.M5.length; this.n=this.M5[this.m5i]; this.syncStack();
+    this.reset(); this.renderTask();
+    toast(this.m5i===0?'Yeni tur: kutu yeniden 2 kg.':`Yeni deneme: kutu artık ${this.n} kg.`,2200); },
   manual(){ return $('#man2').checked || !Sensors.has; },
   curTheta(){ return (this.live() || this.phase==='ready') ? this.theta : this.thRun; },
 
@@ -1154,7 +1169,7 @@ const G2 = {
       c.appendChild(b);
     }
   },
-  setLevel(l){
+  setLevel(l, keepMass){
     this.level=l; this.l1Angles=[]; this.g=this.gE; this.thcLast=null; this.held=false;
     const R=(a,b,s)=>Math.round((a+Math.random()*(b-a))/s)*s;
     this.hideMu=false; this.hide=false;
@@ -1162,13 +1177,20 @@ const G2 = {
     if(l===2){ this.muS=+R(0.15,0.6,0.01).toFixed(2); this.mu=+(0.8*this.muS).toFixed(2); this.n=1; this.m2=0; this.hideMu=true; }
     if(l===3){ this.mu=0.2; this.n=1; this.m2=0; }
     if(l===4){ this.mu=+R(0.1,0.5,0.01).toFixed(2); this.n=1; this.m2=0; this.hide=true; this.hideMu=true; }
-    if(l===5){ this.mu=0.1; this.n=R(1,3,1); this.m2=[0.5,1][Math.floor(Math.random()*2)]; this.hide=true; }
+    if(l===5){ this.mu=0.1; if(!keepMass) this.m5i=0; this.n=this.M5[this.m5i]; this.m2=1; this.hide=true; }
     if(l>=3) this.muS = this.mu ? this.mu+0.05 : 0;
+    if(l===5) this.muS=this.mu;   // v9: seviye 5'te tek μ (öğrencinin bildiği değer)
     $('#mu2').value=this.hideMu?'':this.mu; $('#hang2').value=this.m2;
-    $('#stack2').disabled = l!==1; if(l!==1) $('#stack2').value=this.n;
+    $('#stack2').disabled = l!==1; if(l!==1) this.syncStack();
     this.reset(); this.target=null; if(l===3) this.newTarget(); this.renderTask(); this.buildChips();
   },
-  accel(thDeg){ const t=thDeg*D2R, m1=this.n, g=this.g;
+  accel5(thDeg){ // v9: iki yönlü ipli sistem
+    const t=thDeg*D2R, m1=this.n, m2=this.m2, g=this.g;
+    const F=m2*g-m1*g*Math.sin(t), fmax=this.mu*m1*g*Math.cos(t);
+    if(Math.abs(F)<=fmax) return {moves:false, dir:'rest', a:0, F, fmax};
+    return {moves:true, dir:F>0?'up':'down', a:(Math.abs(F)-fmax)/(m1+m2), F, fmax}; },
+  accel(thDeg){ if(this.level===5) return this.accel5(thDeg);
+    const t=thDeg*D2R, m1=this.n, g=this.g;
     const drive=m1*g*Math.sin(t)-this.m2*g, holdS=this.muS*m1*g*Math.cos(t);
     if(drive<=holdS) return {moves:false, up: -drive>holdS};
     return {moves:true, a:(drive-this.mu*m1*g*Math.cos(t))/(m1+this.m2)}; },
@@ -1179,17 +1201,20 @@ const G2 = {
     const info=[`g = ${fmt(this.g,this.g%1?2:0)} m/s²`, `L = ${fmt(this.L,1)} m`];
     if(this.level===1) info.push('μ = 0');
     if(this.level>1) info.push(this.hideMu?'μ = ?':`μ = ${fmt(this.mu,2)}`);
-    if(this.level===5) info.push(`m₁ = ${this.n} kg (kutular)`, `m₂ = ${fmt(this.m2,1)} kg (sarkan)`);
+    if(this.level===5) info.push(`m₁ = ${this.n} kg (eğik düzlemde, ${this.m5i+1}/${this.M5.length}. deneme)`, `m₂ = ${fmt(this.m2,0)} kg (sarkan)`, `kutunun yolu L/2 = ${fmt(this.L/2,1)} m`);
     h+=` <span style="color:#555">(${info.join(' · ')})</span>`;
     if(this.level===2) h+=`<div class="row">θk = <b id="thc2" style="font-size:16px">${this.thcLast==null?'?':Math.round(this.thcLast)+'°'}</b> · μ = <input id="ans2" inputmode="decimal" placeholder="?" style="width:70px">
       birimi <select id="unit2" style="padding:6px;border:1px solid #d6c98f;border-radius:8px;font-size:14px;background:#fff"><option value="">seç</option><option value="N">N</option><option value="Nkg">N/kg</option><option value="ms2">m/s²</option><option value="none">birimsiz</option></select>
       <button class="btn mini" id="chk2">Kontrol et</button> <button class="btn ghost mini" id="nt2">Yeni yüzey</button></div>`;
     if(this.level===3) h+=`<div class="row">🎯 Hedef süre: <b style="font-size:17px">${fmt(this.target)} s</b> <button class="btn ghost mini" id="nt2">Yeni hedef</button></div>`;
     if(this.level===4) h+=`<div class="row">μ = <input id="ans2" inputmode="decimal" placeholder="?"> <button class="btn mini" id="chk2">Kontrol et</button></div>`;
-    if(this.level===5) h+=`<div class="row">Tahminim: a = <input id="pred2" inputmode="decimal" placeholder="?"> m/s²</div>`;
+    if(this.level===5) h+=`<div class="row">Tahminim: <select id="dir2" style="padding:6px;border:1px solid #d6c98f;border-radius:8px;font-size:14px;background:#fff">
+        <option value="">yön seç</option><option value="down">kutu aşağı kayar (m₂ yükselir)</option><option value="up">kutu yukarı çekilir (m₂ iner)</option><option value="rest">hareket etmez</option></select>
+        a = <input id="pred2" inputmode="decimal" placeholder="?" style="width:70px"> m/s²</div>`;
     $('#task2').innerHTML=h;
     if($('#nt2')) $('#nt2').onclick=()=>{ if(this.level===2) this.setLevel(2); else { this.reset(); this.newTarget(); } };
     if($('#chk2')) $('#chk2').onclick=()=>this.check();
+    if($('#dir2')) $('#dir2').onchange=e=>{ const r=e.target.value==='rest', p=$('#pred2'); p.disabled=r; if(r) p.value='0'; else if(p.value==='0') p.value=''; };
   },
 
   reset(){ this.phase='ready'; this.simT=0; this.trace=[]; this.s=0; this.v=0; this.moving=false;
@@ -1234,7 +1259,14 @@ const G2 = {
   release(){
     if(this.phase!=='ready') return;
     const th=this.theta;
-    if(this.level===5){ const p=parseNum(($('#pred2')||{}).value); if(!(p>0)){ toast('Önce ivme tahminini yaz.'); return; } this.pred=p; }
+    if(this.level===5){ const d=($('#dir2')||{}).value; if(!d){ toast('Önce hareket yönünü tahmin et.'); return; }
+      const p=d==='rest'?0:parseNum(($('#pred2')||{}).value); if(d!=='rest' && !(p>0)){ toast('Önce ivme tahminini yaz.'); return; }
+      this.predDir=d; this.pred=p;
+      const thR=Math.round(th), r5=this.accel5(thR); this.thRun=thR; this.dir=r5.dir; this.a=r5.a; this.r5=r5;   // ekranda görünen tam sayı açı kullanılır
+      if(!r5.moves){ this.tEnd=0; this.vEnd=0; this.arrive(); return; }
+      this.tEnd=Math.sqrt(this.L/this.a); this.vEnd=this.a*this.tEnd;       // yol L/2 → t = √(2·(L/2)/a)
+      this.phase='sliding'; this.tStart=performance.now(); this.trace=[this.L/2];
+      this.dtTr=G.niceStep(this.tEnd/8); this.nextTr=this.dtTr; return; }
     const r=this.accel(th);
     if(!r.moves){ toast(r.up?'Sarkan kütle kutuyu yukarı çekiyor; açıyı artır.':`Kutu kaymadı: sürtünme tutuyor (θ = ${Math.round(th)}°). Açıyı artır.`, 2600); return; }
     this.thRun=th; this.a=r.a; this.tEnd=Math.sqrt(2*this.L/this.a); this.vEnd=this.a*this.tEnd;
@@ -1244,16 +1276,30 @@ const G2 = {
   arrive(){
     this.phase='done'; this.simT=this.tEnd;
     if($('#vib2').checked && navigator.vibrate) navigator.vibrate(60); G.click();
-    this.trials.push({th:this.thRun, mu:this.mu, n:this.n, m2:this.m2, t:this.tEnd, v:this.vEnd, a:this.a, lvl:this.level, hide:this.hide, hideMu:this.hideMu});
+    this.trials.push({th:this.thRun, mu:this.mu, n:this.n, m2:this.m2, t:this.tEnd, v:this.vEnd, a:this.a, lvl:this.level, hide:this.hide, hideMu:this.hideMu, dir:this.level===5?this.dir:null});
     this.evaluate();
   },
   evaluate(){
     const L=this.level, t=this.tEnd;
     if(L===3){ const e=Math.abs(t-this.target)/this.target;
       return this.result(starsFromErr(e),`Hedef ${fmt(this.target)} s, senin süren <b>${fmt(t,3)} s</b> (θ = ${Math.round(this.thRun)}°). Hata: %${fmt(e*100,1)}<br><small>t = √(2L / a), a = g(sinθ − μ cosθ)</small>`); }
-    if(L===5){ const e=Math.abs(this.pred-this.a)/this.a;
-      return this.result(starsFromErr(e),`Tahminin ${fmt(this.pred,2)} m/s², gerçek ivme <b>${fmt(this.a,2)} m/s²</b>. Hata: %${fmt(e*100,1)}<br><small>a = g(m₁ sinθ − μ m₁ cosθ − m₂) / (m₁ + m₂)</small>`); }
+    if(L===5) return this.evaluate5();
     toast('Ölçüm kaydedildi. Hesaplayıp yaz ve “Kontrol et”e bas.',2600);
+  },
+  evaluate5(){
+    const r=this.r5, g=this.g, m1=this.n, m2=this.m2, th=Math.round(this.thRun), d=this.dir;
+    const NAME={down:'kutu aşağı kaydı, sarkan kütle yükseldi', up:'sarkan kütle indi, kutuyu yukarı çekti', rest:'sistem hiç kımıldamadı'};
+    const PN={down:'kutu aşağı kayar', up:'kutu yukarı çekilir', rest:'hareket etmez'};
+    const Gs=m1*g*Math.sin(this.thRun*D2R), W2=m2*g;
+    const forces=`<small>θ = ${th}° · kutunun eğim boyunca ağırlık bileşeni m₁g·sinθ = <b>${fmt(Gs,1)} N</b> · sarkan kütlenin ağırlığı m₂g = <b>${fmt(W2,1)} N</b> · en büyük sürtünme μ·m₁g·cosθ = <b>${fmt(r.fmax,1)} N</b></small>`;
+    const rule=`<small>Kural: |m₂g − m₁g·sinθ| ≤ μ·m₁g·cosθ ise hareket yok. Büyük olan taraf sistemi kendi yönüne çeker; sürtünme hep harekete <b>karşı</b> koyar.</small>`;
+    const formula = d==='up' ? 'a = g(m₂ − m₁ sinθ − μ m₁ cosθ) / (m₁ + m₂)' : d==='down' ? 'a = g(m₁ sinθ − m₂ − μ m₁ cosθ) / (m₁ + m₂)' : 'a = 0';
+    if(this.predDir!==d)
+      return this.result(0,`Tahminin: <b>${PN[this.predDir]}</b>. Gerçekte <b>${NAME[d]}</b>${d==='rest'?'':`, a = ${fmt(this.a,2)} m/s²`}.<br>${forces}<br>${rule}`);
+    if(d==='rest')
+      return this.result(3,`Doğru! <b>${NAME[d]}</b>: iki çekişin farkı |${fmt(W2,1)} − ${fmt(Gs,1)}| = ${fmt(Math.abs(W2-Gs),1)} N, sürtünmenin karşılayabileceği en büyük değeri (${fmt(r.fmax,1)} N) aşmıyor.<br>${forces}<br>${rule}`);
+    const e=Math.abs(this.pred-this.a)/this.a;
+    return this.result(starsFromErr(e),`Yön doğru: <b>${NAME[d]}</b>. Tahminin ${fmt(this.pred,2)} m/s², gerçek ivme <b>${fmt(this.a,2)} m/s²</b>. Hata: %${fmt(e*100,1)}<br>${forces}<br><small>${formula}</small>`);
   },
   check(){
     const v=parseNum(($('#ans2')||{}).value); if(!(v>=0)) return toast('Önce değeri yaz.');
@@ -1278,7 +1324,7 @@ const G2 = {
       <div class="btns"><button class="btn ghost" id="r2a">Tekrar dene</button>
       ${pass&&!last?'<button class="btn" id="r2n">Sonraki seviye ›</button>':''}${pass&&last?'<button class="btn" id="r2m">Haritaya dön</button>':''}</div>`;
     $('#resSheet2').classList.add('show'); Finale.note('#resIn2'); const close=()=>$('#resSheet2').classList.remove('show');
-    $('#r2a').onclick=()=>{ close(); this.reset(); if(L===3) this.newTarget(); if(reroll||L===5) this.setLevel(L); };
+    $('#r2a').onclick=()=>{ close(); this.reset(); if(L===3) this.newTarget(); if(L===5) this.nextMass(); else if(reroll) this.setLevel(L); };
     if($('#r2n')) $('#r2n').onclick=()=>{ close(); this.setLevel(L+1); };
     if($('#r2m')) $('#r2m').onclick=()=>{ close(); show('map'); };
   },
@@ -1298,13 +1344,15 @@ const G2 = {
     if(this.live()){ if(!this.flatOpen) this.liveStep(dt); }
     else if(this.phase==='sliding'){
       this.simT=(now-this.tStart)/1000;
-      while(this.simT>=this.nextTr && this.nextTr<this.tEnd){ this.trace.push(0.5*this.a*this.nextTr**2); this.nextTr+=this.dtTr; }
+      while(this.simT>=this.nextTr && this.nextTr<this.tEnd){ this.trace.push(this.s5(0.5*this.a*this.nextTr**2)); this.nextTr+=this.dtTr; }
       if(this.simT>=this.tEnd) this.arrive();
     }
     if($('#game2').classList.contains('active')){ this.hud(); this.draw(); }
     requestAnimationFrame(t=>this.loop(t));
   },
+  s5(d){ return this.level!==5 ? d : this.L/2 + (this.dir==='up'?-d:this.dir==='down'?d:0); },   // v9: ortadan başla
   sNow(){ if(this.live()) return this.s;
+    if(this.level===5) return this.phase==='ready'?this.L/2 : this.s5(this.phase==='done'?this.L/2 : Math.min(this.L/2,0.5*this.a*this.simT**2));
     return this.phase==='ready'?0 : this.phase==='done'?this.L : Math.min(this.L,0.5*this.a*this.simT**2); },
   hud(){
     const th=this.curTheta(), live=this.live();
@@ -1320,7 +1368,7 @@ const G2 = {
       $('#tv2').textContent=fmt(t,3)+' s';
       $('#vv2').textContent=fmt(this.phase==='ready'?0:this.a*t,2)+' m/s';
       const r=this.accel(th);
-      $('#av2').textContent=this.hide?'— gizli —' : this.phase!=='ready'?fmt(this.a,2)+' m/s²' : r.moves?fmt(r.a,2)+' m/s²':'0 (kaymaz)';
+      $('#av2').textContent=(this.hide&&(this.level!==5||this.phase!=='done'))?'— gizli —' : this.phase!=='ready'?fmt(this.a,2)+' m/s²' : r.moves?fmt(r.a,2)+' m/s²':'0 (kaymaz)';
       $('#dropBtn2').textContent=this.phase==='ready'?'KAYDIR':this.phase==='sliding'?'…':'Yeniden';
     }
     const o=$('#orient2'); let bad=false, txt;
@@ -1332,11 +1380,11 @@ const G2 = {
   },
   geom(){ // eğik düzlem üçgeni: üst köşe solda, alt köşe sağda
     const th=this.curTheta()*D2R, W=this.W, H=this.Hpx;
-    const gY=H-30, x0=58, maxW=W-x0-24, maxH=gY-120;
+    const floor=H-30, tbl=this.level===5?Math.round(Math.max(70,0.32*(floor-120))):0, gY=floor-tbl, x0=58, maxW=W-x0-24, maxH=tbl?Math.max(60,gY-100):gY-120;
     const Lpx=Math.max(60,Math.min(maxW/Math.max(Math.cos(th),.01), maxH/Math.max(Math.sin(th),.01)));
-    return {th, gY, top:{x:x0, y:gY-Lpx*Math.sin(th)}, bot:{x:x0+Lpx*Math.cos(th), y:gY}, Lpx};
+    return {th, gY, floor, tbl, top:{x:x0, y:gY-Lpx*Math.sin(th)}, bot:{x:x0+Lpx*Math.cos(th), y:gY}, Lpx};
   },
-  blockPos(s){ const g=this.geom(); s = s==null?this.sNow():s; const f=s/this.L, sz=26;
+  blockPos(s){ const g=this.geom(); s = s==null?this.sNow():s; const f=s/this.L, sz=this.level===5?24+this.n*2:26;
     const d=sz/2 + f*(g.Lpx - sz), cx=Math.cos(g.th), cy=Math.sin(g.th);
     const nx=Math.sin(g.th), ny=-Math.cos(g.th);   // yüzey normali (dışarı)
     return {x:g.top.x+cx*d+nx*sz/2, y:g.top.y+cy*d+ny*sz/2, sz, g}; },
@@ -1347,7 +1395,10 @@ const G2 = {
     const gr=c.createLinearGradient(0,0,0,H); gr.addColorStop(0,'#eaf2ff'); gr.addColorStop(1,'#fff'); c.fillStyle=gr; c.fillRect(0,0,W,H);
     const g=this.geom(), th=g.th, deg=this.curTheta(), live=this.live();
     // zemin
-    c.fillStyle='#3f6fb5'; c.fillRect(8,g.gY,W-16,6);
+    c.fillStyle='#3f6fb5'; c.fillRect(8,g.floor,W-16,6);
+    if(g.tbl){ // v9: seviye 5'te düzlem bir masanın üstünde; sarkan kütle masanın kenarından sarkar
+      c.fillStyle='#a1887f'; c.fillRect(g.top.x-2,g.gY,W-16-(g.top.x-2)+8,8);
+      c.fillRect(g.top.x+4,g.gY+8,8,g.tbl-8); c.fillRect(W-24,g.gY+8,8,g.tbl-8); }
     // düzlem
     c.fillStyle='#d9dfea'; c.strokeStyle='#3f6fb5'; c.lineWidth=4;
     c.beginPath(); c.moveTo(g.top.x,g.top.y); c.lineTo(g.bot.x,g.bot.y); c.lineTo(g.top.x,g.gY); c.closePath(); c.fill();
@@ -1377,14 +1428,18 @@ const G2 = {
       const px=g.top.x-6, py=g.top.y-8;
       c.fillStyle='#555'; c.beginPath(); c.arc(px,py,8,0,7); c.fill();
       c.strokeStyle='#8a6d3b'; c.lineWidth=2; c.beginPath(); c.moveTo(b.x-Math.cos(th)*b.sz/2,b.y-Math.sin(th)*b.sz/2); c.lineTo(px+4,py-6);
-      const drop=Math.min(g.gY-py-30, 40+this.sNow()/this.L*g.Lpx*0.6);
+      // v9: ip uzamaz → kutu aşağı inerse sarkan kütle yükselir, kutu yukarı çıkarsa iner (ölçek temsilî)
+      const hs0=14+this.m2*6, yMin=16, yMax=Math.max(yMin+20, g.floor-py-hs0-2), mid=(yMin+yMax)/2, amp=(yMax-yMin)/2;
+      const drop=this.level===5 ? mid-(this.sNow()-this.L/2)/(this.L/2)*amp : Math.min(g.gY-py-30, 40+this.sNow()/this.L*g.Lpx*0.6);
       c.moveTo(px-8,py); c.lineTo(px-8,py+drop); c.stroke(); c.lineWidth=1;
       const hs=14+this.m2*6; c.fillStyle='#6d4c41'; c.fillRect(px-8-hs/2,py+drop,hs,hs);
       c.fillStyle='#fff'; c.font='10px system-ui'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(fmt(this.m2,1),px-8,py+drop+hs/2);
     }
     // kutular (üst üste)
     c.save(); c.translate(b.x,b.y); c.rotate(th);
-    for(let i=0;i<this.n;i++){ c.fillStyle=['#7f7f7f','#9c6b3f','#5c7fa6'][i]; c.fillRect(-b.sz/2,-b.sz/2-i*b.sz,b.sz,b.sz);
+    if(this.level===5){ c.fillStyle='#5c7fa6'; c.fillRect(-b.sz/2,-b.sz/2,b.sz,b.sz); c.strokeStyle='#333'; c.strokeRect(-b.sz/2,-b.sz/2,b.sz,b.sz);
+      c.fillStyle='#fff'; c.font='bold 11px system-ui'; c.textAlign='center'; c.textBaseline='middle'; c.fillText(this.n+' kg',0,0); }
+    else for(let i=0;i<this.n;i++){ c.fillStyle=['#7f7f7f','#9c6b3f','#5c7fa6'][i]; c.fillRect(-b.sz/2,-b.sz/2-i*b.sz,b.sz,b.sz);
       c.strokeStyle='#333'; c.strokeRect(-b.sz/2,-b.sz/2-i*b.sz,b.sz,b.sz); }
     // tutucu (TUT)
     if(live && this.held && this.phase==='ready'){ c.fillStyle='#d23a2f'; c.fillRect(b.sz/2+2,-b.sz/2,5,b.sz); }
@@ -1396,17 +1451,21 @@ const G2 = {
         c.font='bold 12px system-ui'; c.textAlign='left'; c.textBaseline='middle'; c.fillText(lbl,x+dx+4,y+dy); c.lineWidth=1; };
       const k=46; arrow(b.x,b.y,0,k,'#d23a2f','mg');
       arrow(b.x,b.y,k*0.8*Math.sin(th), -k*0.8*Math.cos(th),'#14803c','N');
-      if(this.mu>0 && deg>=1) arrow(b.x-Math.cos(th)*b.sz/2,b.y-Math.sin(th)*b.sz/2,-Math.cos(th)*28,-Math.sin(th)*28,'#e3a008','f');
+      if(this.level===5){ // v9: ip gerilmesi hep makaraya doğru; sürtünme yönü yalnız hareket sırasında (önceden yönü ele vermesin)
+        arrow(b.x-Math.cos(th)*b.sz/2,b.y-Math.sin(th)*b.sz/2,-Math.cos(th)*34,-Math.sin(th)*34,'#7b3fb5','T');
+        if(this.mu>0 && this.phase==='sliding'){ const sg=this.dir==='up'?1:-1; arrow(b.x+sg*Math.cos(th)*b.sz/2,b.y+sg*Math.sin(th)*b.sz/2,sg*Math.cos(th)*26,sg*Math.sin(th)*26,'#e3a008','f'); } }
+      else if(this.mu>0 && deg>=1) arrow(b.x-Math.cos(th)*b.sz/2,b.y-Math.sin(th)*b.sz/2,-Math.cos(th)*28,-Math.sin(th)*28,'#e3a008','f');
     }
     c.fillStyle='#6b7385'; c.font='11px system-ui'; c.textAlign='left'; c.textBaseline='alphabetic';
-    if(live && this.phase==='ready' && deg<1 && !this.held) c.fillText('↑ telefonun kısa kenarını yavaşça kaldır', 12, g.gY+20);
-    else if(live && this.phase==='ready') c.fillText(this.held?'kutu tutuluyor · BIRAK’a bas':'kutuya dokun = tut', 12, g.gY+20);
-    else if(!live && this.phase==='ready') c.fillText('kutuya dokun = kaydır', 12, g.gY+20);
+    if(live && this.phase==='ready' && deg<1 && !this.held) c.fillText('↑ telefonun kısa kenarını yavaşça kaldır', 12, g.floor+20);
+    else if(live && this.phase==='ready') c.fillText(this.held?'kutu tutuluyor · BIRAK’a bas':'kutuya dokun = tut', 12, g.floor+20);
+    else if(!live && this.phase==='ready') c.fillText(this.level===5?'yönü ve ivmeyi tahmin et · kutuya dokun = bırak':'kutuya dokun = kaydır', 12, g.floor+20);
+    else if(this.level===5 && this.phase==='done') c.fillText('yeni deneme için “Yeniden” (kutu 1 kg ağırlaşır)', 12, g.floor+20);
   },
 
   renderTable(){
     $('#tbody2').innerHTML=this.trials.map((r,i)=>`<tr><td>${i+1}</td><td>${Math.round(r.th)}°</td><td>${r.hideMu?'?':fmt(r.mu,2)}</td>
-      <td>${r.n}/${fmt(r.m2,1)}</td><td>${fmt(r.t,3)}</td><td>${fmt(r.v,2)}</td><td>${r.hide?'?':fmt(r.a,2)}</td></tr>`).join('')
+      <td>${r.n}/${fmt(r.m2,1)}</td><td>${r.dir==='rest'?'—':fmt(r.t,3)}</td><td>${fmt(r.v,2)}</td><td>${r.lvl!==5?(r.hide?'?':fmt(r.a,2)) : r.dir==='rest'?'0 (durdu)':fmt(r.a,2)+(r.dir==='up'?' ↑':' ↓')}</td></tr>`).join('')
       || '<tr><td colspan="7" style="text-align:center;color:#888">Henüz ölçüm yok</td></tr>';
   },
   drawGraph(){
